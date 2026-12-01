@@ -3,7 +3,7 @@
 #!author=Mixed
 #!icon=https://raw.githubusercontent.com/deezertidal/private/main/icons/startingad.png
 #!homepage=https://yfamilys.com
-# 由yfamilys.com自动维护 202611
+# 由yfamilys.com自动维护 202612
 [Rule]
 DOMAIN,ad.12306.cn,DIRECT
 DOMAIN-SUFFIX,shenshiads.com,REJECT
