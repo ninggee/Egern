@@ -1,0 +1,39 @@
+# Emby 服务器域名规则
+#
+# 用途：把自用的 Emby 服务器流量引到专用节点
+#
+# 用法：在 Egern 配置的 rules 里引用，policy 填专用节点/策略组名：
+#
+#   - rule_set:
+#       match: https://raw.githubusercontent.com/ninggee/Egern/refs/heads/main/rules/emby.list
+#       policy: <专用节点/策略组名>
+#       disabled: false
+#
+# 包含 4 个后端源站 + 反代面板 emby.ninggee.ccwu.cc。
+# 后端直连（SenPlayer 用）：乐娃、予初走直连；反代（Rex 用）：
+# OKEmby、予初、niubi 走 emby.ninggee.ccwu.cc/<前缀>。
+# 注意：乐娃、予初在 SenPlayer 里必须用直连地址，反代太慢（2026-12-02 已确认）。
+
+# 反代面板（Rex 经此访问 OKEmby / 予初 / niubi）
+DOMAIN,emby.ninggee.ccwu.cc
+
+# 乐娃 lewa
+DOMAIN-SUFFIX,fe.taotu.ink
+
+# niubi
+DOMAIN-SUFFIX,ltx.niubi.us.kg
+
+# OKEmby（link00 / link01）
+DOMAIN-SUFFIX,okemby.org
+
+# 予初 yuchu（13.yusen.cyou、embya.yusen.cyou）
+DOMAIN-SUFFIX,yusen.cyou
+
+# 予初（aaa.yusen6.ccwu.cc）
+DOMAIN-SUFFIX,yusen6.ccwu.cc
+
+# 予初（emby.yusen.us.ci）
+DOMAIN-SUFFIX,yusen.us.ci
+
+# 予初（emby.yusen.cc.cd）
+DOMAIN-SUFFIX,yusen.cc.cd
