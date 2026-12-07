@@ -7,7 +7,7 @@
 # （模块自带一份，正常情况下会合并；若发现其它 MITM 域名丢失，以配置文件为准）。
 
 name: "中国移动去广告（Egern 原生版）"
-description: "最后更新 2026-12-07 13:33 CST｜去除中国移动 App 首页/我的页面/底部导航的广告与营销区段，拦截弹窗与开屏。Egern 原生脚本。"
+description: "最后更新 2026-12-07 13:35 CST｜去除中国移动 App 首页/我的页面/底部导航的广告与营销区段，拦截弹窗与开屏。Egern 原生脚本。"
 author: "ccyykk666 / muktsoen"
 homepage: "https://github.com/ninggee/Egern"
 
