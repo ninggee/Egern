@@ -7,7 +7,7 @@
 # （模块自带一份，正常情况下会合并；若发现其它 MITM 域名丢失，以配置文件为准）。
 
 name: "中国移动去广告（Egern 原生版）"
-description: "去除中国移动 App 首页/我的页面/底部导航的广告与营销区段，拦截弹窗与开屏。Egern 原生脚本。"
+description: "最后更新 2026-12-07 13:33 CST｜去除中国移动 App 首页/我的页面/底部导航的广告与营销区段，拦截弹窗与开屏。Egern 原生脚本。"
 author: "ccyykk666 / muktsoen"
 homepage: "https://github.com/ninggee/Egern"
 
@@ -22,40 +22,6 @@ compat_arguments:
   MineClean: "true"
 
 compat_arguments_desc: "顶部页签开关默认全关（即保留页签）；BottomClean（清理底部导航）与 MineClean（清理我的页面）默认开启。设为 true 即隐藏/清理对应内容。"
-
-env_schema:
-  HideTopFamily:
-    name: 隐藏顶部「家庭」页签
-    options: ["true", "false"]
-    default_value: "false"
-  HideTopAge:
-    name: 隐藏顶部「年龄」页签
-    options: ["true", "false"]
-    default_value: "false"
-  HideTopPhone:
-    name: 隐藏顶部「手机」页签
-    options: ["true", "false"]
-    default_value: "false"
-  HideTopNearby:
-    name: 隐藏顶部「附近」页签
-    options: ["true", "false"]
-    default_value: "false"
-  HideTopAI:
-    name: 隐藏顶部「AI」页签
-    options: ["true", "false"]
-    default_value: "false"
-  HideTopEnterprise:
-    name: 隐藏顶部「企业」页签
-    options: ["true", "false"]
-    default_value: "false"
-  BottomClean:
-    name: 清理底部导航
-    options: ["true", "false"]
-    default_value: "true"
-  MineClean:
-    name: 清理我的页面
-    options: ["true", "false"]
-    default_value: "true"
 
 scriptings:
   - http_response:
