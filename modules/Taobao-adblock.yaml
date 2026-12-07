@@ -1,0 +1,102 @@
+# 淘宝去广告（Egern 原生版）
+# 由 FFDNS 的 Loon 插件 taobao_splash_ad_block.plugin 转换而来
+# （https://github.com/Thelongdarkorg/loon-plugins）。
+# 过滤淘宝 / 闲鱼 App 广告（广告下发接口、广告图直链、开屏、埋点统计域名）。
+# 纯规则 + 本地映射，零远程脚本、不跑 JS，所以轻、不发热。
+# 另有 3 条默认关闭的规则（飞猪/旅行/二楼配置，可能影响非广告功能），见原插件。
+
+name: "淘宝去广告"
+description: "最后更新 2026-12-07 16:54 CST｜过滤淘宝/闲鱼开屏与信息流广告、广告图直链、埋点域名。纯规则+本地映射，零脚本，不发热。"
+author: "FFDNS"
+homepage: "https://github.com/Thelongdarkorg/loon-plugins"
+
+rules:
+  # 移除广告下发请求（限定淘宝 UA，避免误伤其他 App 的同名路径）
+  - and:
+      match:
+        - url_regex:
+            match: '^http://.+/amdc/mobileDispatch'
+        - user_agent:
+            match: '淘宝*'
+      policy: REJECT
+  # 广告/埋点/统计域名，域名级 REJECT（免 MITM 即生效）
+  - domain:
+      match: "adashx.m.taobao.com"
+      policy: REJECT
+  - domain:
+      match: "ossgw.alicdn.com"
+      policy: REJECT
+  - domain:
+      match: "ems.youku.com"
+      policy: REJECT
+  - domain:
+      match: "hudong.alicdn.com"
+      policy: REJECT
+  - domain:
+      match: "h-adashx.ut.taobao.com"
+      policy: REJECT
+  - domain:
+      match: "ut.taobao.com"
+      policy: REJECT
+
+map_locals:
+  # 阿里广告服务：开屏与信息流广告下发
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.alibaba\.advertisementservice\.getadv'
+    status_code: 200
+    body: '{}'
+  # 一淘广告配置
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.alimama\.etao\.config\.query/.+?etao_advertise'
+    status_code: 200
+    body: '{}'
+  # 淘宝开屏广告
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.etao\.noah\.query/.+tao_splash'
+    status_code: 200
+    body: '{}'
+  # O2O 广告网关
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.o2o\.ad\.gateway\.get'
+    status_code: 200
+    body: '{}'
+  # 闲鱼 / 二手 首页欢迎广告
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.taobao\.idle\.home\.welcome'
+    status_code: 200
+    body: '{}'
+  # 闲鱼 / 二手 开屏广告
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads'
+    status_code: 200
+    body: '{}'
+  # 启动初始化中的广告位
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.alimusic\.common\.mobileservice\.startinit'
+    status_code: 200
+    body: '{}'
+  # 淘票票 / 电影广告接口
+  - match: '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopadvertiseapi\.queryadvertise'
+    status_code: 200
+    body: '{}'
+  # 菜鸟广告位
+  - match: '^https://guide-acs\.m\.taobao\.com/gw/mtop\.cainiao\.adx\.flyad\.getad'
+    status_code: 200
+    body: '{}'
+  # 首页开屏广告位
+  - match: '^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get'
+    status_code: 200
+    body: '{}'
+  # 广告图直链（heic / webp 形式的开屏与弹窗大图）
+  - match: '^https://heic\.alicdn\.com/imgextra/i\d/[A-Za-z0-9_!]+-\d+-tps-\d+-\d+\.png_\d+x\d*q\d+\.jpg_\.heic$'
+    status_code: 200
+    body: '{}'
+  - match: '^https://heic\.alicdn\.com/imgextra/i\d/[A-Za-z0-9_!]+-\d+-tps-\d+-\d+\.jpg_\d+x\d*q\d+\.jpg_\.heic$'
+    status_code: 200
+    body: '{}'
+  - match: '^https://heic\.alicdn\.com/imgextra/i\d/\d*/?[\w!]+-\d-(?:octopus|tps)-(?:1080|1125)-\d{4}\.(?:jpg|png)_(?:1\d{3}|9\d{2})x(?:\d|1\d{3}|9\d{2})q[59]0'
+    status_code: 200
+    body: '{}'
+  - match: '^https?://gw\.alicdn\.com/imgextra/i\d+/[^/]+_!!\d+-\d+-tps-(720-1280|1080-1920|1125-1602|1242-2208)\.(jpg|png|jpeg)_[^/]+\.webp'
+    status_code: 200
+    body: '{}'
+
+mitm:
+  hostnames:
+    - "acs.m.taobao.com"
+    - "guide-acs.m.taobao.com"
+    - "heic.alicdn.com"
+    - "gw.alicdn.com"
