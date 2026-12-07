@@ -367,7 +367,7 @@ function __parseSurgeArgs() {
   var encoder = new TextEncoder();
   var decoder = new TextDecoder();
   var utf8Encode = function (text) { return encoder.encode(text); };
-  var utf8Decode = function (bytes) { return decoder.decode(bytes); };
+  var utf8Decode = function (bytes) { if (bytes && !(bytes instanceof Uint8Array) && !(bytes instanceof ArrayBuffer) && typeof bytes.length === "number") { bytes = new Uint8Array(bytes); } return decoder.decode(bytes); };
 
   var BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   var BASE64_DECODE = (function () {
