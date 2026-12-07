@@ -1,0 +1,29 @@
+# 京东商品页隐藏直播讲解并阻止直播加载（Egern 原生版）
+# 隐藏商品页「直播讲解」，拦截直播详情接口与两个拉流域名。
+
+name: "京东商品页隐藏直播讲解"
+description: "最后更新 2026-12-07 16:41 CST｜隐藏京东商品页「直播讲解」，拦截直播详情接口与拉流域名。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+rules:
+  - domain:
+      match: "zt-pull-ai.jdcloud.com"
+      policy: REJECT
+  - domain:
+      match: "jdpull-las.jd.com"
+      policy: REJECT
+  - url_regex:
+      match: "^https?://api\\.m\\.jd\\.com/client\\.action\\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$)"
+      policy: REJECT
+
+scriptings:
+  - http_response:
+      name: "京东商品页去直播讲解"
+      match: "^https://api\\.m\\.jd\\.com/client\\.action\\?(?:[^#]*&)?functionId=asyncWare(?:&|$)"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/JD-asyncWare-live-native.js"
+      body_required: true
+
+mitm:
+  hostnames:
+    - "api.m.jd.com"
