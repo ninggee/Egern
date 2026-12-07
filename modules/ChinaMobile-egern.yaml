@@ -1,0 +1,91 @@
+# 中国移动去广告（Egern 原生版）
+# 去除中国移动 App 首页、我的页面、底部导航等广告与营销区段，并拦截弹窗与开屏。
+# Egern 原生脚本（ctx API），已修复 utf8Decode 传入普通数组导致原生
+# TextDecoder 抛错、全部响应改写静默失败的问题。
+# 原脚本：ccyykk666 的 Loon 插件，由 muktsoen 移植为 Surge 版；Egern 原生版整理自该移植版。
+# 启用后请确认 Egern 配置里 mitm.hostnames.includes 仍包含下面 6 个域名
+# （模块自带一份，正常情况下会合并；若发现其它 MITM 域名丢失，以配置文件为准）。
+
+name: "中国移动去广告（Egern 原生版）"
+description: "去除中国移动 App 首页/我的页面/底部导航的广告与营销区段，拦截弹窗与开屏。Egern 原生脚本。"
+author: "ccyykk666 / muktsoen"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  HideTopFamily: "false"
+  HideTopAge: "false"
+  HideTopPhone: "false"
+  HideTopNearby: "false"
+  HideTopAI: "false"
+  HideTopEnterprise: "false"
+  BottomClean: "true"
+  MineClean: "true"
+
+compat_arguments_desc: "顶部页签开关默认全关（即保留页签）；BottomClean（清理底部导航）与 MineClean（清理我的页面）默认开启。设为 true 即隐藏/清理对应内容。"
+
+env_schema:
+  HideTopFamily:
+    name: 隐藏顶部「家庭」页签
+    options: ["true", "false"]
+    default_value: "false"
+  HideTopAge:
+    name: 隐藏顶部「年龄」页签
+    options: ["true", "false"]
+    default_value: "false"
+  HideTopPhone:
+    name: 隐藏顶部「手机」页签
+    options: ["true", "false"]
+    default_value: "false"
+  HideTopNearby:
+    name: 隐藏顶部「附近」页签
+    options: ["true", "false"]
+    default_value: "false"
+  HideTopAI:
+    name: 隐藏顶部「AI」页签
+    options: ["true", "false"]
+    default_value: "false"
+  HideTopEnterprise:
+    name: 隐藏顶部「企业」页签
+    options: ["true", "false"]
+    default_value: "false"
+  BottomClean:
+    name: 清理底部导航
+    options: ["true", "false"]
+    default_value: "true"
+  MineClean:
+    name: 清理我的页面
+    options: ["true", "false"]
+    default_value: "true"
+
+scriptings:
+  - http_response:
+      name: "中国移动去广告（原生）"
+      match: "^https://(?:client\\.app\\.coc\\.10086\\.cn|h\\.app\\.coc\\.10086\\.cn|app\\.10086\\.cn|touch\\.10086\\.cn)/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/ChinaMobile-egern-native.js"
+      body_required: true
+      env:
+        HideTopFamily: "{{{HideTopFamily}}}"
+        HideTopAge: "{{{HideTopAge}}}"
+        HideTopPhone: "{{{HideTopPhone}}}"
+        HideTopNearby: "{{{HideTopNearby}}}"
+        HideTopAI: "{{{HideTopAI}}}"
+        HideTopEnterprise: "{{{HideTopEnterprise}}}"
+        BottomClean: "{{{BottomClean}}}"
+        MineClean: "{{{MineClean}}}"
+  - http_request:
+      name: "中国移动弹窗拦截（原生）"
+      match: "^https://client\\.app\\.coc\\.10086\\.cn/biz-orange/(?:DN/(?:dropsAdverService/getDropsAdverNew|homepagePopup/getSortInfo|toast/getToastRule)|DH/toast/august/getToast|DA/liveSuspension/getPageCode)(?:\\?.*)?$"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/ChinaMobile-egern-request-native.js"
+  - http_request:
+      name: "中国移动开屏拦截（原生）"
+      match: "^https?://res\\.app\\.coc\\.10086\\.cn/qwhdcdn_cmcc-cs_cn/prd-mgcenter/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/ChinaMobile-egern-request-native.js"
+
+mitm:
+  hostnames:
+    - "client.app.coc.10086.cn"
+    - "h.app.coc.10086.cn"
+    - "app.10086.cn"
+    - "touch.10086.cn"
+    - "ad.mcloud.139.com"
+    - "res.app.coc.10086.cn"
