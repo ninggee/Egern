@@ -713,10 +713,10 @@ function __parseSurgeArgs() {
         changed = true;
         return;
       }
-      // 去掉底栏的「通话」与「爱购」：按名称匹配，不依赖具体字段名
+      // 去掉底栏的「通话」「爱购」「通信」：按名称匹配，不依赖具体字段名
       var tabJson = "";
       try { tabJson = JSON.stringify(tab) || ""; } catch (e) { tabJson = ""; }
-      if (tabJson.indexOf("通话") !== -1 || tabJson.indexOf("爱购") !== -1) {
+      if (tabJson.indexOf("通话") !== -1 || tabJson.indexOf("爱购") !== -1 || tabJson.indexOf("通信") !== -1) {
         changed = true;
         return;
       }
