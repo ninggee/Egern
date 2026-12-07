@@ -1,0 +1,26 @@
+# 空降助手（BilibiliSponsorBlock）重定向
+# 原服务 bsbsb.top 已于 2026-12-04 停服，把空降助手客户端对旧域名的请求
+# 重定向到社区新镜像 bsb.prts.cc（备选 bsb.mugendaimewtype.com，改脚本里
+# TARGET_HOST 一行即可）。Egern 原生脚本，直接改写请求 URL，不走 302，
+# 客户端不用跟随跳转也能用。
+# 启用后请确认 Egern 配置里 mitm.hostnames.includes 仍包含下面 5 个域名
+# （模块自带一份，正常情况下会合并；若发现其它 MITM 域名丢失，以配置文件为准）。
+
+name: "空降助手重定向（BSB）"
+description: "最后更新 2026-12-07 18:20 CST｜把已停服的 bsbsb.top / bsbsb.cc 空降助手请求重定向到新镜像 bsb.prts.cc。Egern 原生脚本。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+scriptings:
+  - http_request:
+      name: "空降助手重定向（原生）"
+      match: "^https?://(?:www\\.)?(?:bsbsb\\.top|bsbsb\\.cc|download\\.bsbsb\\.top)(?::\\d+)?/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/BSB-redirect-native.js"
+
+mitm:
+  hostnames:
+    - "bsbsb.top"
+    - "www.bsbsb.top"
+    - "bsbsb.cc"
+    - "www.bsbsb.cc"
+    - "download.bsbsb.top"
