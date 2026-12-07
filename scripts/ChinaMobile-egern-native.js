@@ -706,17 +706,13 @@ function __parseSurgeArgs() {
 
   function cleanBottomNavigation(config) {
     if (!config || !Array.isArray(config.navigationList)) return false;
+    // 白名单：底栏只保留「首页」与「我的」，其余全部去掉
     var changed = false;
     var nextList = [];
     config.navigationList.forEach(function (tab) {
-      if (String(tab && tab.iconType) === "7") {
-        changed = true;
-        return;
-      }
-      // 去掉底栏的「通话」「爱购」「通信」：按名称匹配，不依赖具体字段名
       var tabJson = "";
       try { tabJson = JSON.stringify(tab) || ""; } catch (e) { tabJson = ""; }
-      if (tabJson.indexOf("通话") !== -1 || tabJson.indexOf("爱购") !== -1 || tabJson.indexOf("通信") !== -1) {
+      if (tabJson.indexOf("首页") === -1 && tabJson.indexOf("我的") === -1) {
         changed = true;
         return;
       }
@@ -730,6 +726,8 @@ function __parseSurgeArgs() {
       }
       nextList.push(tab);
     });
+    // 兜底：若白名单后一条都不剩（说明名称不在数据里），保留原列表，避免底栏全空
+    if (nextList.length === 0) return changed;
     if (changed) config.navigationList = nextList;
     return changed;
   }
