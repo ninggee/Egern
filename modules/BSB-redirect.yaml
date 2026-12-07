@@ -7,7 +7,7 @@
 # （模块自带一份，正常情况下会合并；若发现其它 MITM 域名丢失，以配置文件为准）。
 
 name: "空降助手重定向（BSB）"
-description: "最后更新 2026-12-07 18:20 CST｜把已停服的 bsbsb.top / bsbsb.cc 空降助手请求重定向到新镜像 bsb.prts.cc。Egern 原生脚本。"
+description: "最后更新 2026-12-07 18:55 CST｜把已停服的 bsbsb.top / bsbsb.cc 空降助手请求重定向到新镜像 bsb.prts.cc。Egern 原生脚本。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
