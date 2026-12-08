@@ -698,29 +698,33 @@ function __parseSurgeArgs() {
     return false;
   }
 
-  // 底栏 tab 的显示名：只读名字类字段，不扫整个对象。
+  // 底栏 tab 的全部名字类字段值：只读名字类字段，不扫整个对象。
   // 旧版用 JSON.stringify(tab) 查「首页」/「我的」，tab 里任何嵌套字段
   // （子列表、描述、链接）带这两个词都会把 爱购/娱乐 之类错误地留下来。
-  function __cm_tabDisplayName(tab) {
-    if (!tab || typeof tab !== "object") return "";
+  // 2026-12-08 修正：不再取第一个名字就返回——爱购/娱乐的 navigationName
+  // 可能是「我的」这类上级分组名，会误留；改成收集全部名字，先排除已知
+  // 不要的（爱购/娱乐/通话/通信/服务），再看有没有 首页/我的。
+  function __cm_tabNames(tab) {
+    var out = [];
+    if (!tab || typeof tab !== "object") return out;
     var nameKeys = ["navigationName", "name", "title", "tabName", "label", "navigationTitle", "tabTitle", "text", "displayName", "navigationText"];
     var i, k, v;
-    for (i = 0; i < nameKeys.length; i++) {
-      v = tab[nameKeys[i]];
-      if (typeof v === "string" && v !== "") return v.replace(/^\s+|\s+$/g, "");
+    function pushName(s) {
+      if (typeof s === "string") {
+        s = s.replace(/^\s+|\s+$/g, "");
+        if (s !== "") out.push(s);
+      }
     }
+    for (i = 0; i < nameKeys.length; i++) pushName(tab[nameKeys[i]]);
     // 名字可能包在一层子对象里（如 navigationInfo/tabInfo），只往下找一层名字类字段
     for (k in tab) {
       if (!Object.prototype.hasOwnProperty.call(tab, k)) continue;
       v = tab[k];
       if (v && typeof v === "object" && !Array.isArray(v)) {
-        for (i = 0; i < nameKeys.length; i++) {
-          var nv = v[nameKeys[i]];
-          if (typeof nv === "string" && nv !== "") return nv.replace(/^\s+|\s+$/g, "");
-        }
+        for (i = 0; i < nameKeys.length; i++) pushName(v[nameKeys[i]]);
       }
     }
-    return "";
+    return out;
   }
 
   function cleanBottomNavigation(config) {
@@ -734,8 +738,18 @@ function __parseSurgeArgs() {
     var changed = false;
     var nextList = [];
     config.navigationList.forEach(function (tab) {
-      var tabName = __cm_tabDisplayName(tab);
-      if (tabName === "首页" || tabName === "我的") {
+      var names = __cm_tabNames(tab);
+      var j, nm;
+      var unwanted = false;
+      var wanted = false;
+      for (j = 0; j < names.length; j++) {
+        nm = names[j];
+        if (nm === "爱购" || nm === "娱乐" || nm === "通话" || nm === "通信" || nm === "服务") { unwanted = true; break; }
+        if (nm === "首页" || nm === "我的") wanted = true;
+      }
+      // 名字里有不要的直接去掉；没有名字字段也不再用整对象子串兜底
+      // （那是爱购/娱乐漏网的根源），只有明确是 首页/我的 才保留
+      if (!unwanted && wanted) {
         if (
           String(tab && tab.navigationId) === "qw2305190519" &&
           String(tab.iconType) === "6" &&
@@ -746,15 +760,6 @@ function __parseSurgeArgs() {
         }
         nextList.push(tab);
         return;
-      }
-      // 名字不在已知字段里时，退回整对象子串判断，避免误删名字字段未知的 tab
-      if (tabName === "") {
-        var tabJson = "";
-        try { tabJson = JSON.stringify(tab) || ""; } catch (e) { tabJson = ""; }
-        if (tabJson.indexOf("首页") !== -1 || tabJson.indexOf("我的") !== -1) {
-          nextList.push(tab);
-          return;
-        }
       }
       changed = true;
     });
