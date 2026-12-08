@@ -698,27 +698,65 @@ function __parseSurgeArgs() {
     return false;
   }
 
+  // 底栏 tab 的显示名：只读名字类字段，不扫整个对象。
+  // 旧版用 JSON.stringify(tab) 查「首页」/「我的」，tab 里任何嵌套字段
+  // （子列表、描述、链接）带这两个词都会把 爱购/娱乐 之类错误地留下来。
+  function __cm_tabDisplayName(tab) {
+    if (!tab || typeof tab !== "object") return "";
+    var nameKeys = ["navigationName", "name", "title", "tabName", "label", "navigationTitle", "tabTitle", "text", "displayName", "navigationText"];
+    var i, k, v;
+    for (i = 0; i < nameKeys.length; i++) {
+      v = tab[nameKeys[i]];
+      if (typeof v === "string" && v !== "") return v.replace(/^\s+|\s+$/g, "");
+    }
+    // 名字可能包在一层子对象里（如 navigationInfo/tabInfo），只往下找一层名字类字段
+    for (k in tab) {
+      if (!Object.prototype.hasOwnProperty.call(tab, k)) continue;
+      v = tab[k];
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        for (i = 0; i < nameKeys.length; i++) {
+          var nv = v[nameKeys[i]];
+          if (typeof nv === "string" && nv !== "") return nv.replace(/^\s+|\s+$/g, "");
+        }
+      }
+    }
+    return "";
+  }
+
   function cleanBottomNavigation(config) {
-    if (!config || !Array.isArray(config.navigationList)) return false;
+    if (!config) return false;
+    // 省份配置里底栏可能包在 bnavigationService 下，先钻进去
+    if (!Array.isArray(config.navigationList) && config.bnavigationService) {
+      return cleanBottomNavigation(config.bnavigationService);
+    }
+    if (!Array.isArray(config.navigationList)) return false;
     // 白名单：底栏只保留「首页」与「我的」，其余全部去掉
     var changed = false;
     var nextList = [];
     config.navigationList.forEach(function (tab) {
-      var tabJson = "";
-      try { tabJson = JSON.stringify(tab) || ""; } catch (e) { tabJson = ""; }
-      if (tabJson.indexOf("首页") === -1 && tabJson.indexOf("我的") === -1) {
-        changed = true;
+      var tabName = __cm_tabDisplayName(tab);
+      if (tabName === "首页" || tabName === "我的") {
+        if (
+          String(tab && tab.navigationId) === "qw2305190519" &&
+          String(tab.iconType) === "6" &&
+          String(tab.lingxiFlag) === "1"
+        ) {
+          tab.lingxiFlag = "0";
+          changed = true;
+        }
+        nextList.push(tab);
         return;
       }
-      if (
-        String(tab && tab.navigationId) === "qw2305190519" &&
-        String(tab.iconType) === "6" &&
-        String(tab.lingxiFlag) === "1"
-      ) {
-        tab.lingxiFlag = "0";
-        changed = true;
+      // 名字不在已知字段里时，退回整对象子串判断，避免误删名字字段未知的 tab
+      if (tabName === "") {
+        var tabJson = "";
+        try { tabJson = JSON.stringify(tab) || ""; } catch (e) { tabJson = ""; }
+        if (tabJson.indexOf("首页") !== -1 || tabJson.indexOf("我的") !== -1) {
+          nextList.push(tab);
+          return;
+        }
       }
-      nextList.push(tab);
+      changed = true;
     });
     // 兜底：若白名单后一条都不剩（说明名称不在数据里），保留原列表，避免底栏全空
     if (nextList.length === 0) return changed;
@@ -742,6 +780,8 @@ function __parseSurgeArgs() {
 
     if (enabled("BottomClean")) {
       if (cleanBottomNavigation(body.bnavigationService)) changed = true;
+      // getNavigationInfo 可能把底栏直接放顶层 navigationList
+      if (cleanBottomNavigation(body)) changed = true;
       if (Array.isArray(body.configProvinceList)) {
         body.configProvinceList.forEach(function (config) {
           if (cleanBottomNavigation(config)) changed = true;
