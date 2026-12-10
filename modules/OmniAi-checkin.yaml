@@ -1,0 +1,32 @@
+# OmniAi 每日签到（Egern 原生版）
+# 每天 00:05 / 08:05 / 20:05 自动签到（后两次是补签兜底，已签到会静默跳过），
+# 签到成功或失败发通知。也可以在 Egern 脚本列表里手动运行「OmniAi 每日签到（手动）」立即测试。
+# 不需要 MITM。账号密码只填在模块参数里，保存在手机本地，不要把填好密码的配置分享给别人。
+
+name: "OmniAi 每日签到"
+description: "最后更新 2026-12-10 23:11 CST｜每天 00:05/08:05/20:05 自动签到 sub.omniai.cc，成功/失败通知，已签到静默。导入后在模块参数里填 Email 和 Password，再手动运行一次测试。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  Email: ""
+  Password: ""
+
+compat_arguments_desc: "Email 和 Password 填你 sub.omniai.cc 的登录邮箱和密码（只存在手机本地）。账号如果开了两步验证（2FA），脚本无法自动登录。"
+
+scriptings:
+  - schedule:
+      name: "OmniAi 每日签到"
+      cron: "5 0,8,20 * * *"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OmniAi-checkin-egern.js"
+      timeout: 30
+      env:
+        OMNIAI_EMAIL: "{{{Email}}}"
+        OMNIAI_PASSWORD: "{{{Password}}}"
+  - generic:
+      name: "OmniAi 每日签到（手动）"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OmniAi-checkin-egern.js"
+      timeout: 30
+      env:
+        OMNIAI_EMAIL: "{{{Email}}}"
+        OMNIAI_PASSWORD: "{{{Password}}}"
