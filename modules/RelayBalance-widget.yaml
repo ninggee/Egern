@@ -1,0 +1,61 @@
+# 中转站余额小组件（Egern 原生版，仿 Hark 订阅流量仪表盘版式）
+# 显示 OmniAi / ChatflowsAI / 星驰API / KeyRuo 四个中转站的余额 + 今日使用量，
+# 大号组件带近 7 天用量柱状图，锁屏组件显示总余额和今日已用。
+# OmniAi / ChatflowsAI 在参数里填邮箱密码自动登录；
+# 星驰 / KeyRuo 没法自动登录，靠抓取：Safari 打开对应 Dashboard 保持登录即可
+# （需要 Egern MITM 开启且 CA 已信任）。凭据只存在手机本地。
+
+name: "中转站余额"
+description: "最后更新 2026-12-10 23:41 CST｜OmniAi/ChatflowsAI/星驰/KeyRuo 四站余额+今日使用量小组件（大号带近7天柱状图）。参数填 OmniAi 与 ChatflowsAI 邮箱密码；星驰/KeyRuo 打开 Dashboard 抓取登录状态。需要 MITM 开启。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+env_schema:
+  OMNIAI_EMAIL:
+    name: OmniAi 邮箱
+    description: sub.omniai.cc 登录邮箱
+    default_value: ''
+  OMNIAI_PASSWORD:
+    name: OmniAi 密码
+    description: 只存在手机本地
+    default_value: ''
+  CHATFLOWS_EMAIL:
+    name: ChatflowsAI 邮箱
+    description: ai.chatflowsai.com 登录邮箱
+    default_value: ''
+  CHATFLOWS_PASSWORD:
+    name: ChatflowsAI 密码
+    description: 只存在手机本地
+    default_value: ''
+  WIDGET_TITLE:
+    name: 组件标题
+    description: 默认「中转站余额」
+    default_value: ''
+  REFRESH_HOURS:
+    name: 刷新间隔（小时）
+    description: 范围 0.5 ~ 24，默认 1
+    default_value: '1'
+
+scriptings:
+  - generic:
+      name: 中转站余额
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayBalance-widget-egern.js"
+      timeout: 30
+  - http_request:
+      name: "中转站余额 抓取登录状态"
+      match: "^https://(xingchiapi\\.com|keyruo\\.com)/api/v1/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayBalance-widget-egern.js"
+  - http_response:
+      name: "中转站余额 抓取续期凭据"
+      match: "^https://(xingchiapi\\.com|keyruo\\.com)/api/v1/auth/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayBalance-widget-egern.js"
+      body_required: true
+
+widgets:
+  - name: 中转站余额
+    script_name: 中转站余额
+
+mitm:
+  hostnames:
+    - "xingchiapi.com"
+    - "keyruo.com"
