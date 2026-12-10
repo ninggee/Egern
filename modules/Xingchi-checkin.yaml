@@ -1,0 +1,48 @@
+# 星驰API 每日签到（Egern 原生版，抓取登录状态）
+# 这个站登录开了 Turnstile 人机验证，脚本没法用邮箱密码自动登录，
+# 所以不用填账号：导入后在 Safari 打开 xingchiapi.com/dashboard 并保持登录，
+# 脚本会自动抓取登录状态（收到「已抓到登录状态」通知即成功），之后每天
+# 00:05 / 08:05 / 20:05 自动签到领 300 额度，后两次是补签兜底，
+# 今日已签到会静默跳过。登录状态过期会自动续期，续不上会通知你再打开一次 Dashboard。
+# 需要 Egern 的 MITM 已开启且 CA 证书已信任（抓取靠 MITM，域名 xingchiapi.com）。
+
+name: "星驰API 每日签到"
+description: "最后更新 2026-12-10 23:23 CST｜每天 00:05/08:05/20:05 自动签到 xingchiapi.com 领 300 额度，成功/失败通知，已签到静默。登录有 Turnstile 验证不用填账号：导入后 Safari 打开 Dashboard 保持登录，收到「已抓到登录状态」通知后再手动运行一次测试。需要 MITM 开启。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  AuthToken: ""
+  RefreshToken: ""
+
+compat_arguments_desc: "一般不用填，打开 Dashboard 就能自动抓取。只有抓取不成功时才手动填：AuthToken / RefreshToken 是站点 localStorage 里的 auth_token / refresh_token，只存在手机本地，不要分享给别人。"
+
+scriptings:
+  - http_request:
+      name: "星驰API 抓取登录状态"
+      match: "^https://xingchiapi\\.com/api/v1/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Xingchi-checkin-egern.js"
+  - http_response:
+      name: "星驰API 抓取续期凭据"
+      match: "^https://xingchiapi\\.com/api/v1/auth/(login|refresh)"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Xingchi-checkin-egern.js"
+      body_required: true
+  - schedule:
+      name: "星驰API 每日签到"
+      cron: "5 0,8,20 * * *"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Xingchi-checkin-egern.js"
+      timeout: 30
+      env:
+        XINGCHI_AUTH_TOKEN: "{{{AuthToken}}}"
+        XINGCHI_REFRESH_TOKEN: "{{{RefreshToken}}}"
+  - generic:
+      name: "星驰API 每日签到（手动）"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Xingchi-checkin-egern.js"
+      timeout: 30
+      env:
+        XINGCHI_AUTH_TOKEN: "{{{AuthToken}}}"
+        XINGCHI_REFRESH_TOKEN: "{{{RefreshToken}}}"
+
+mitm:
+  hostnames:
+    - "xingchiapi.com"
