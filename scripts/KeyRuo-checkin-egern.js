@@ -1,23 +1,17 @@
-// KeyRuo 每日签到 — Egern 原生脚本（抓取 / schedule / generic 共用）
+// KeyRuo（KEY RUO）每日签到兑换 — Egern 原生脚本（抓取 / schedule / generic 共用）
 //
-// 接口（2026-12-10 从站点 Dashboard 的 JS 核实）：
-//   GET  https://keyruo.com/api/v1/user/checkin
-//        返回 {enabled, claimed_today, amount, total_count, total_amount}
-//   POST https://keyruo.com/api/v1/user/checkin
-//        返回 {amount, status:{...}}，今日已签到时 reason=CHECKIN_ALREADY_CLAIMED
-//   POST https://keyruo.com/api/v1/auth/refresh {refresh_token}
-// 站内签到是否开启（enabled）要登录后才知道；公开玩法是 TG 机器人
-// @keyruobot 点按钮领 100 积分兑换码（连签满 3 天起 300），再到网站兑换。
-//
-// 为什么不填邮箱密码：这个站绑不了邮箱，只能用 Linux DO 登录
-// （2026-12-10 用户确认），脚本没法自动走 OAuth 登录。
-// 改用抓取登录状态：模块带 MITM，你在 Safari 打开 keyruo.com/dashboard 并用 Linux DO 登录
-// 并保持登录，脚本自动存下 Authorization 和 refresh_token，
-// 之后定时签到用存下的 token，过期先 refresh，
+// 这个站站内签到没开启（2026-12-10 实测 enabled=false），签到只能在
+// TG 机器人 @keyruobot 点按钮领兑换码。全自动分工：
+//   VPS userbot（Telethon）每天点按钮领码，存好后经 Cloudflare Tunnel
+//   在 https://keyruo.ninggee.cc.cd/code 提供（Header X-Secret 鉴权）；
+//   本脚本定时取码，用抓到的网站登录状态调兑换接口：
+//   POST https://keyruo.com/api/v1/redeem {code}  Authorization: Bearer <token>
+// 网站只能 Linux DO 登录、绑不了邮箱，所以登录状态靠 MITM 抓取：
+// Safari 打开 keyruo.com/dashboard 保持登录即可，过期先 refresh，
 // refresh 也失效时通知你再打开一次 Dashboard 重新抓取。
-// 也可以在模块参数里手动填 AuthToken / RefreshToken 作为兜底。
+// 模块参数 Secret 填 VPS 上 config.json 里生成的 secret（只存手机本地）。
 //
-// 定时运行：签到成功 / 失败才通知，今日已签到静默；
+// 定时运行：兑换成功 / 失败才通知，今日已兑换静默；
 // 手动运行（generic，无 ctx.cron）：任何结果都通知，方便测试。
 
 const BASE = "https://keyruo.com";
@@ -25,7 +19,9 @@ const K_TOKEN = "keyruo_auth_token";
 const K_REFRESH = "keyruo_refresh_token";
 const K_EXPIRES = "keyruo_token_expires_at";
 const K_NOTIFIED = "keyruo_last_notified";
-const K_DISABLED_NOTIFIED = "keyruo_disabled_notified";
+const K_REDEEMED_DATE = "keyruo_redeemed_date";
+const CODE_URL = "https://keyruo.ninggee.cc.cd/code";
+const ACK_URL = "https://keyruo.ninggee.cc.cd/ack";
 const K_CAPTURE_NOTIFIED = "keyruo_capture_notified";
 const K_NEED_RECAPTURE = "keyruo_need_recapture";
 
@@ -145,6 +141,7 @@ export default async function (ctx) {
   const env = ctx.env || {};
   const envToken = String(env.KEYRUO_AUTH_TOKEN || "").trim().replace(/^Bearer\s+/i, "");
   const envRefresh = String(env.KEYRUO_REFRESH_TOKEN || "").trim();
+  const secret = String(env.KEYRUO_SECRET || "").trim();
   const manual = !ctx.cron;
 
   function notify(title, body, dedupeKey) {
@@ -197,7 +194,7 @@ export default async function (ctx) {
     return stored || null;
   }
 
-  async function api(path, method, token) {
+  async function api(path, method, token, body) {
     const opts = {
       headers: {
         Authorization: "Bearer " + token,
@@ -206,6 +203,10 @@ export default async function (ctx) {
       },
       timeout: 15000,
     };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = body;
+    }
     const resp = method === "POST"
       ? await ctx.http.post(BASE + path, opts)
       : await ctx.http.get(BASE + path, opts);
@@ -213,72 +214,80 @@ export default async function (ctx) {
     return { status: resp.status, json: json, data: json && json.code === 0 ? json.data : null };
   }
 
-  function totalText(s) {
-    if (s && Number(s.total_count) > 0) {
-      return "，累计签到 " + s.total_count + " 天共 " + money(s.total_amount) + " 额度";
-    }
-    return "";
-  }
 
   try {
+    const today = beijingDate();
+    if (storeGet(ctx, K_REDEEMED_DATE) === today) {
+      const body = "今日兑换码已兑换";
+      console.log("[KeyRuo签到] " + body);
+      if (manual) notify("KeyRuo 每日签到", body);
+      return;
+    }
+    if (!secret) {
+      fail("还没填 Secret：打开模块设置，把 VPS 生成的 Secret 填上再运行", "no-secret");
+      return;
+    }
+    // 1) 从 VPS 取今日兑换码
+    let codeState = null;
+    try {
+      const resp = await ctx.http.get(CODE_URL, {
+        headers: { "X-Secret": secret, Accept: "application/json" },
+        timeout: 15000,
+      });
+      codeState = await readJson(resp);
+      if (resp.status === 403) {
+        fail("取兑换码被拒（403），模块参数里的 Secret 和 VPS 上的不一致", "bad-secret");
+        return;
+      }
+      if (!codeState) throw new Error("HTTP " + resp.status);
+    } catch (e) {
+      fail("从 VPS 取兑换码失败：" + String((e && e.message) || e), "code-fetch-fail");
+      return;
+    }
+    if (codeState.redeemed_date === today) {
+      storeSet(ctx, K_REDEEMED_DATE, today);
+      if (manual) notify("KeyRuo 每日签到", "今日兑换码已兑换");
+      return;
+    }
+    if (codeState.date !== today || !codeState.code) {
+      const why = codeState.status === "already_no_code"
+        ? "今天已在 TG 签过但 VPS 没拿到码（可能手动签的），去机器人看看"
+        : "VPS 还没领到今日兑换码，等下一次定时或手动运行再试";
+      fail(why, "no-code-yet");
+      return;
+    }
+    // 2) 用抓到的网站登录状态兑换
     let token = await getToken();
     if (!token) {
       needRecapture("还没抓到登录状态");
       return;
     }
-
-    let st = await api("/api/v1/user/checkin", "GET", token);
-    if (st.status === 401) {
+    let r = await api("/api/v1/redeem", "POST", token, { code: codeState.code });
+    if (r.status === 401) {
       token = await refresh();
       if (!token) {
         needRecapture("登录状态已过期且自动续期失败");
         return;
       }
-      st = await api("/api/v1/user/checkin", "GET", token);
+      r = await api("/api/v1/redeem", "POST", token, { code: codeState.code });
     }
-    if (!st.data) {
-      const msg = (st.json && st.json.message) || ("HTTP " + st.status);
-      fail("查询签到状态失败：" + msg);
+    const msg = (r.json && r.json.message) || "";
+    const alreadyUsed = /已兑换|已使用|already|used|redeemed/i.test(msg);
+    if (!r.data && !alreadyUsed) {
+      fail("兑换失败：" + (msg || ("HTTP " + r.status)));
       return;
     }
-
-    const s = st.data;
-    if (s.enabled === false) {
-      const body = "站内签到没开启（enabled=false），这个模块签不了，还是得去 TG 机器人 @keyruobot 领兑换码";
-      console.log("[KeyRuo签到] " + body);
-      let told = false;
-      try { told = ctx.storage.get(K_DISABLED_NOTIFIED) === "1"; } catch (e) {}
-      if (manual || !told) {
-        try { ctx.storage.set(K_DISABLED_NOTIFIED, "1"); } catch (e) {}
-        notify("KeyRuo 每日签到", body);
-      }
-      return;
-    }
-    try { ctx.storage.set(K_DISABLED_NOTIFIED, ""); } catch (e) {}
-    if (s.claimed_today) {
-      const body = "今日已签到" + totalText(s);
-      console.log("[KeyRuo签到] " + body);
-      if (manual) notify("KeyRuo 每日签到", body);
-      return;
-    }
-
-    const r = await api("/api/v1/user/checkin", "POST", token);
-    const already = r.status === 409 ||
-      (r.json && (r.json.reason === "CHECKIN_ALREADY_CLAIMED" ||
-        (r.json.data && r.json.data.reason === "CHECKIN_ALREADY_CLAIMED")));
-    if (already) {
-      const body = "今日已签到" + totalText(s);
-      console.log("[KeyRuo签到] " + body);
-      if (manual) notify("KeyRuo 每日签到", body);
-      return;
-    }
-    if (!r.data) {
-      const msg = (r.json && r.json.message) || ("HTTP " + r.status);
-      fail("签到提交失败：" + msg);
-      return;
-    }
-
-    let extra = totalText(r.data.status || s);
+    storeSet(ctx, K_REDEEMED_DATE, today);
+    try {
+      await ctx.http.post(ACK_URL, {
+        headers: { "X-Secret": secret, "Content-Type": "application/json" },
+        body: { date: today },
+        timeout: 10000,
+      });
+    } catch (e) {}
+    let extra = "";
+    if (codeState.points) extra += " +" + codeState.points + " 积分";
+    if (codeState.streak) extra += "，连续签到 " + codeState.streak + " 天";
     try {
       const me = await api("/api/v1/auth/me", "GET", token);
       const balance = me.data && (me.data.balance !== undefined ? me.data.balance
@@ -287,7 +296,7 @@ export default async function (ctx) {
         extra += "，当前余额 $" + money(balance);
       }
     } catch (e) {}
-    const body = "签到成功，已领取 +" + money(r.data.amount) + " 额度" + extra;
+    const body = (alreadyUsed ? "今日兑换码已兑换" : "签到兑换成功") + extra;
     console.log("[KeyRuo签到] " + body);
     notify("KeyRuo 每日签到", body);
   } catch (e) {
