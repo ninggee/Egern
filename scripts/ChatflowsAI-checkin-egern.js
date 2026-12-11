@@ -61,6 +61,12 @@ export default async function (ctx) {
   const email = String(env.CHATFLOWSAI_EMAIL || "").trim();
   const password = String(env.CHATFLOWSAI_PASSWORD || "");
   const manual = !ctx.cron;
+  // 定时运行随机延迟 0-15 分钟再签到，避免每天固定时间点被识别；手动运行不延迟。
+  if (!manual) {
+    const jitterMin = Math.floor(Math.random() * (15 + 1));
+    console.log("[签到] 定时运行随机延迟 " + jitterMin + " 分钟");
+    if (jitterMin > 0) await new Promise((r) => setTimeout(r, jitterMin * 60 * 1000));
+  }
 
   function notify(title, body, dedupeKey) {
     if (!manual && dedupeKey) {
