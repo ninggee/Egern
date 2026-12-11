@@ -4,7 +4,7 @@
 # 不需要 MITM。账号密码只填在模块参数里，保存在手机本地，不要把填好密码的配置分享给别人。
 
 name: "OmniAi 每日签到"
-description: "最后更新 2026-12-10 23:11 CST｜每天 00:05/08:05/20:05 自动签到 sub.omniai.cc，成功/失败通知，已签到静默。导入后在模块参数里填 Email 和 Password，再手动运行一次测试。"
+description: "最后更新 2026-12-11 09:47 CST｜每天 00:05/08:05/20:05 自动签到 sub.omniai.cc，定时随机延迟 0-15 分钟，成功/失败通知，已签到静默。导入后在模块参数里填 Email 和 Password，再手动运行一次测试。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
