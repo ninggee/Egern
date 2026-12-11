@@ -1,52 +1,40 @@
-# KeyRuo（KEY RUO）每日签到兑换（Egern 原生版，抓取登录状态）
+# KeyRuo（KEY RUO）每日签到兑换（Egern 原生版，邮箱密码登录）
 # 站内签到没开启（2026-12-10 实测 enabled=false），签到在 TG 机器人
 # @keyruobot 点按钮领兑换码。全自动分工：VPS userbot 每天领码，
-# 本脚本每天 00:10 / 08:10 / 20:10 从 VPS 取码并自动兑换，后两次是兜底，
-# 今日已兑换会静默跳过。网站只能 Linux DO 登录，所以登录状态靠抓取：
-# Safari 打开 keyruo.com/dashboard 保持登录，收到「已抓到登录状态」即成功；
-# 过期自动续期，续不上会通知你再打开一次 Dashboard。
-# 模块参数 Secret 填 VPS 生成的 secret。需要 MITM 开启且 CA 已信任。
+# 本脚本每天 00:10 / 08:10 / 20:10 从 VPS 取码，用邮箱密码登录
+# keyruo.com 后自动兑换（新人礼包等附加码一并兑换），后两次是兜底，
+# 今日已兑换会静默跳过。不需要 MITM。
+# 2026-12-11 改版：新账号邮箱+密码注册，删除旧 Linux DO 版的 MITM
+# 抓取登录状态；参数变了，更新时请删除旧模块重新导入。
+# 账号密码只填在模块参数里，保存在手机本地，不要把填好密码的配置分享给别人。
 
 name: "KeyRuo 每日签到"
-description: "最后更新 2026-12-11 10:25 CST｜VPS userbot 在 TG 领兑换码，本模块每天 00:10/08:10/20:10 取码自动兑换 keyruo.com，定时随机延迟 0-15 分钟，成功/失败通知（00:00-07:30 静默，早上补发），已兑换静默。参数里填 Secret；Safari 打开 Dashboard 保持 Linux DO 登录抓取状态。需要 MITM 开启，更新后请删除旧模块重新导入。"
+description: "最后更新 2026-12-11 13:45 CST｜VPS userbot 在 TG 领兑换码，本模块每天 00:10/08:10/20:10 取码，邮箱密码登录 keyruo.com 自动兑换（附加码一并兑换），不需要 MITM，定时随机延迟 0-15 分钟，成功/失败通知（00:00-07:30 静默，早上补发），已兑换静默。参数变了，请删除旧模块重新导入，填 Email、Password 和 Secret 后手动运行一次测试。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
 compat_arguments:
+  Email: ""
+  Password: ""
   Secret: ""
-  AuthToken: ""
-  RefreshToken: ""
 
-compat_arguments_desc: "Secret 必填：填 VPS 上 config.json 里生成的 secret（取兑换码用）。AuthToken / RefreshToken 一般不用填，打开 Dashboard 就能自动抓取；只有抓取不成功时才手动填。都只存在手机本地，不要分享给别人。"
+compat_arguments_desc: "Email 和 Password 填你 keyruo.com 新账号的登录邮箱和密码；Secret 填 VPS 上 config.json 里生成的 secret（取兑换码用）。都只存在手机本地，不要分享给别人。账号如果开了两步验证（2FA），脚本无法自动登录。"
 
 scriptings:
-  - http_request:
-      name: "KeyRuo 抓取登录状态"
-      match: "^https://keyruo\\.com/api/v1/"
-      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/KeyRuo-checkin-egern.js"
-  - http_response:
-      name: "KeyRuo 抓取续期凭据"
-      match: "^https://keyruo\\.com/api/v1/auth/"
-      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/KeyRuo-checkin-egern.js"
-      body_required: true
   - schedule:
       name: "KeyRuo 每日签到"
       cron: "10 0,8,20 * * *"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/KeyRuo-checkin-egern.js"
       timeout: 30
       env:
+        KEYRUO_EMAIL: "{{{Email}}}"
+        KEYRUO_PASSWORD: "{{{Password}}}"
         KEYRUO_SECRET: "{{{Secret}}}"
-        KEYRUO_AUTH_TOKEN: "{{{AuthToken}}}"
-        KEYRUO_REFRESH_TOKEN: "{{{RefreshToken}}}"
   - generic:
       name: "KeyRuo 每日签到（手动）"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/KeyRuo-checkin-egern.js"
       timeout: 30
       env:
+        KEYRUO_EMAIL: "{{{Email}}}"
+        KEYRUO_PASSWORD: "{{{Password}}}"
         KEYRUO_SECRET: "{{{Secret}}}"
-        KEYRUO_AUTH_TOKEN: "{{{AuthToken}}}"
-        KEYRUO_REFRESH_TOKEN: "{{{RefreshToken}}}"
-
-mitm:
-  hostnames:
-    - "keyruo.com"
