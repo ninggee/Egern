@@ -1,0 +1,46 @@
+# TG 外链接跳转 Reza（RegramDev/Regram-ios）
+# Reza 在 Info.plist 里注册了 reza:// / regram:// / rg:// 协议（2026-12-11 查源码确认），
+# 格式和官方 tg:// 一致。比原版 Redirect2Turrit 的一把梭多处理了：
+# 私密邀请（t.me/+xxx、joinchat）、私密频道消息（t.me/c/）、预览链接（t.me/s/）、
+# 消息直达（t.me/名字/消息号）、机器人参数（?start=）。
+# 需要 MITM 开启且 CA 已信任（只解密 t.me）。
+# 注意：和 Redirect2Turrit 等同类模块只能开一个，谁先匹配谁生效。
+
+name: "Redirect2Reza"
+description: "最后更新 2026-12-11 17:05 CST｜TG 外链接（t.me）跳转 Reza 打开，含邀请链接、消息直达、机器人参数。需要 MITM 开启；和 Redirect2Turrit 二选一。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+url_rewrites:
+  - match: ^https?:\/\/t\.me\/\+([\w-]+)
+    location: reza://join?invite=$1
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/joinchat\/([\w-]+)
+    location: reza://join?invite=$1
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/c\/(\d+)\/(\d+)
+    location: reza://privatepost?channel=$1&post=$2
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/s\/(\w+)\/(\d+)
+    location: reza://resolve?domain=$1&post=$2
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/s\/(\w+)
+    location: reza://resolve?domain=$1
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/(\w+)\/(\d+)\?(.+)$
+    location: reza://resolve?domain=$1&post=$2&$3
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/(\w+)\/(\d+)
+    location: reza://resolve?domain=$1&post=$2
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/(\w+)\?(.+)$
+    location: reza://resolve?domain=$1&$2
+    status_code: 307
+  - match: ^https?:\/\/t\.me\/(\w+)\/?$
+    location: reza://resolve?domain=$1
+    status_code: 307
+
+mitm:
+  hostnames:
+    includes:
+      - t.me
