@@ -10,16 +10,25 @@
 //   GET /api/v1/usage/dashboard/trend?start_date=&end_date=&granularity=day
 //                                       -> {trend:[{date, cost, actual_cost}]}
 // 登录方式分两种：
-//   OmniAi / ChatflowsAI：模块参数里填邮箱密码，脚本自动登录（token 缓存复用）；
-//   星驰 / KeyRuo：没法自动登录（Turnstile / 只能 Linux DO），靠 MITM 抓取，
-//   在 Safari 打开对应 Dashboard 保持登录即可，token 存 ctx.storage 自动续期。
+//   OmniAi / ChatflowsAI / KeyRuo：模块参数里填邮箱密码，脚本自动登录
+//   （token 缓存复用；KeyRuo 2026-12-11 起是新注册的邮箱账号，storage key
+//   用 keyruo2_*，和 KeyRuo 签到模块共用同一份登录状态）；
+//   星驰：登录有 Turnstile 没法自动登录，靠 MITM 抓取，
+//   在 Safari 打开 Dashboard 保持登录即可，token 存 ctx.storage 自动续期。
+//
+// 今日新增：每家存一份快照 {base_date, base_balance, last_date, last_balance}。
+// 每次成功刷新都更新 last；跨天时把昨天的 last 余额作为今天基准，
+// 新增 = 当前余额 - 基准（签到进账为正、花超了为负，如实显示）。
+// 首日或断档（昨天没数据）没有基准，显示「新增 —」，不编数字。
+// 已知限制：基准是「昨天最后一次刷新」的余额，不是精确零点余额——
+// 昨天最后一次刷新之后、零点之前的进出会算进今天；小组件每小时刷，误差通常很小。
 // 凭据只来自模块参数（ctx.env），不写死在脚本里。
 
 const SITES = [
   { key: "omniai", name: "OmniAi", base: "https://sub.omniai.cc", login: true, emailEnv: "OMNIAI_EMAIL", passEnv: "OMNIAI_PASSWORD" },
   { key: "chatflowsai", name: "ChatflowsAI", base: "https://ai.chatflowsai.com", login: true, emailEnv: "CHATFLOWS_EMAIL", passEnv: "CHATFLOWS_PASSWORD" },
   { key: "xingchi", name: "星驰API", base: "https://xingchiapi.com", login: false },
-  { key: "keyruo", name: "KeyRuo", base: "https://keyruo.com", login: false },
+  { key: "keyruo2", name: "KeyRuo", base: "https://keyruo.com", login: true, emailEnv: "KEYRUO_EMAIL", passEnv: "KEYRUO_PASSWORD" },
 ];
 
 const PALETTE = ["#BF5AF2", "#0A84FF", "#30D158", "#FF9F0A"];
@@ -167,6 +176,12 @@ async function login(ctx, site) {
 }
 
 async function getToken(ctx, site, forceNew) {
+  // 参数里换了邮箱就别复用旧账号的 token
+  if (site.login) {
+    const email = String((ctx.env || {})[site.emailEnv] || "").trim();
+    const saved = storeGet(ctx, site.key + "_account_email");
+    if (email && saved && email !== saved) return login(ctx, site);
+  }
   if (!forceNew) {
     const stored = storeGet(ctx, site.key + "_auth_token");
     const expires = Number(storeGet(ctx, site.key + "_token_expires_at") || 0) ||
@@ -178,6 +193,41 @@ async function getToken(ctx, site, forceNew) {
   }
   if (site.login) return login(ctx, site);
   return refreshToken(ctx, site);
+}
+
+// 今日余额新增：跨天用昨日最后余额作基准；首日/断档返回 null
+function dailyGain(ctx, site, balance) {
+  if (!Number.isFinite(Number(balance))) return null;
+  const key = "relay_widget_daily_" + site.key;
+  const today = beijingDate(0);
+  let rec = null;
+  try { rec = JSON.parse(storeGet(ctx, key) || "null"); } catch (e) {}
+  if (!rec || typeof rec !== "object") {
+    rec = { base_date: today, base_balance: null, last_date: today, last_balance: Number(balance) };
+  } else if (rec.base_date !== today) {
+    rec.base_balance = (rec.last_date === beijingDate(-1) && Number.isFinite(Number(rec.last_balance)))
+      ? Number(rec.last_balance) : null;
+    rec.base_date = today;
+    rec.last_date = today;
+    rec.last_balance = Number(balance);
+  } else {
+    rec.last_date = today;
+    rec.last_balance = Number(balance);
+  }
+  storeSet(ctx, key, JSON.stringify(rec));
+  return rec.base_balance === null || rec.base_balance === undefined
+    ? null : Number(balance) - Number(rec.base_balance);
+}
+
+function fmtGain(s) {
+  if (s.gainDate !== beijingDate(0) || s.todayGain === null || s.todayGain === undefined ||
+      !Number.isFinite(Number(s.todayGain))) return "—";
+  const n = Number(s.todayGain);
+  return (n > 0 ? "+" : "") + money(n);
+}
+function gainColor(s) {
+  if (s.gainDate !== beijingDate(0) || s.todayGain === null || s.todayGain === undefined) return C.dim;
+  return Number(s.todayGain) > 0 ? C.ok : Number(s.todayGain) < 0 ? C.fail : C.dim;
 }
 
 async function loadSite(ctx, site, withTrend) {
@@ -206,6 +256,8 @@ async function loadSite(ctx, site, withTrend) {
       updatedAt: Date.now(),
       mode: "ok",
     };
+    result.todayGain = dailyGain(ctx, site, result.balance);
+    result.gainDate = beijingDate(0);
     if (withTrend) {
       try {
         const url = site.base + "/api/v1/usage/dashboard/trend?start_date=" +
@@ -229,7 +281,7 @@ async function loadSite(ctx, site, withTrend) {
   }
 }
 
-// MITM 抓取星驰 / KeyRuo 登录状态（和签到模块共用同一套 storage key）
+// MITM 抓取星驰登录状态（和签到模块共用同一套 storage key；KeyRuo 已改邮箱密码，不再抓取）
 async function capture(ctx) {
   try {
     const host = (() => {
@@ -309,6 +361,7 @@ function siteRow(s, i, barW, detail) {
           { type: "spacer" },
           T(money(s.balance), 14, C.text, "bold"),
           T("  今日 " + money(s.todayCost), 10, color, "semibold"),
+          T("  新增 " + fmtGain(s), 10, gainColor(s), "semibold"),
         ],
       },
       { type: "image", src: barSvg(s.share || 0, color, barW, 4), width: barW, height: 4 },
