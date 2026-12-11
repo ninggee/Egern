@@ -8,7 +8,7 @@
 # 模块参数 Secret 填 VPS 生成的 secret。需要 MITM 开启且 CA 已信任。
 
 name: "KeyRuo 每日签到"
-description: "最后更新 2026-12-10 23:39 CST｜VPS userbot 在 TG 领兑换码，本模块每天 00:10/08:10/20:10 取码自动兑换 keyruo.com，成功/失败通知，已兑换静默。参数里填 Secret；Safari 打开 Dashboard 保持 Linux DO 登录抓取状态。需要 MITM 开启，更新后请删除旧模块重新导入。"
+description: "最后更新 2026-12-11 09:47 CST｜VPS userbot 在 TG 领兑换码，本模块每天 00:10/08:10/20:10 取码自动兑换 keyruo.com，定时随机延迟 0-15 分钟，成功/失败通知，已兑换静默。参数里填 Secret；Safari 打开 Dashboard 保持 Linux DO 登录抓取状态。需要 MITM 开启，更新后请删除旧模块重新导入。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
