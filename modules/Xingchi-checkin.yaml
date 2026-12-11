@@ -7,7 +7,7 @@
 # 需要 Egern 的 MITM 已开启且 CA 证书已信任（抓取靠 MITM，域名 xingchiapi.com）。
 
 name: "星驰API 每日签到"
-description: "最后更新 2026-12-11 09:47 CST｜每天 00:05/08:05/20:05 自动签到 xingchiapi.com 领 300 额度，定时随机延迟 0-15 分钟，成功/失败通知，已签到静默。登录有 Turnstile 验证不用填账号：导入后 Safari 打开 Dashboard 保持登录，收到「已抓到登录状态」通知后再手动运行一次测试。需要 MITM 开启。"
+description: "最后更新 2026-12-11 10:25 CST｜每天 00:05/08:05/20:05 自动签到 xingchiapi.com 领 300 额度，定时随机延迟 0-15 分钟，成功/失败通知（00:00-07:30 静默，早上补发），已签到静默。登录有 Turnstile 验证不用填账号：导入后 Safari 打开 Dashboard 保持登录，收到「已抓到登录状态」通知后再手动运行一次测试。需要 MITM 开启。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
