@@ -1,0 +1,49 @@
+# Altare 每日签到（Egern 原生版，抓取登录状态）
+# Altare 登录要邮箱验证码，脚本没法用账号密码自动登录，
+# 所以不用填账号：导入后在 Safari 打开 console.altare.gg 并保持登录，
+# 脚本会自动抓取登录状态（收到「已抓到登录状态」通知即成功）。
+# 签到按 UTC 日重置 = 北京时间 08:00，所以排期是：
+#   08:10 主签（重置后）、20:10 补签、07:35 重置前最后补救（保连签）。
+# 连签每天 +0.67 bolts，10 天封顶 +6.67，断一天清零；已签到会静默跳过。
+# 登录状态失效（401）会通知你再打开一次控制台。只签到，不做 AFK 挂机。
+# 需要 Egern 的 MITM 已开启且 CA 证书已信任（抓取靠 MITM，域名 console.altare.gg）。
+
+name: "Altare 每日签到"
+description: "最后更新 2026-12-11 20:28 CST｜每天 08:10/20:10/07:35 自动签到 console.altare.gg 领 bolts（UTC 日重置=北京时间 08:00，07:35 是重置前补救保连签），定时随机延迟 0-8 分钟，成功/失败通知（00:00-07:30 静默，早上补发），已签到静默。登录要邮箱验证码不用填账号：导入后 Safari 打开控制台保持登录，收到「已抓到登录状态」通知后再手动运行一次测试。需要 MITM 开启。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  AuthToken: ""
+
+compat_arguments_desc: "一般不用填，打开 Altare 控制台就能自动抓取。只有抓取不成功时才手动填：AuthToken 是站点 localStorage 里的 manhattan_token，只存在手机本地，不要分享给别人。"
+
+scriptings:
+  - http_request:
+      name: "Altare 抓取登录状态"
+      match: "^https://console\\.altare\\.gg/api/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Altare-checkin-egern.js"
+  - schedule:
+      name: "Altare 每日签到"
+      cron: "10 8,20 * * *"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Altare-checkin-egern.js"
+      timeout: 600
+      env:
+        ALTARE_AUTH_TOKEN: "{{{AuthToken}}}"
+  - schedule:
+      name: "Altare 每日签到（重置前补签）"
+      cron: "35 7 * * *"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Altare-checkin-egern.js"
+      timeout: 600
+      env:
+        ALTARE_AUTH_TOKEN: "{{{AuthToken}}}"
+  - generic:
+      name: "Altare 每日签到（手动）"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Altare-checkin-egern.js"
+      timeout: 30
+      env:
+        ALTARE_AUTH_TOKEN: "{{{AuthToken}}}"
+
+mitm:
+  hostnames:
+    - "console.altare.gg"
