@@ -90,9 +90,9 @@ export default async function (ctx) {
   const password = String(env.KEYRUO_PASSWORD || "");
   const secret = String(env.KEYRUO_SECRET || "").trim();
   const manual = !ctx.cron;
-  // 定时运行随机延迟 0-15 分钟再签到，避免每天固定时间点被识别；手动运行不延迟。
+  // 定时运行随机延迟 0-8 分钟（Egern 脚本超时上限 600 秒）再签到，避免每天固定时间点被识别；手动运行不延迟。
   if (!manual) {
-    const jitterMin = Math.floor(Math.random() * (15 + 1));
+    const jitterMin = Math.floor(Math.random() * (8 + 1));
     console.log("[签到] 定时运行随机延迟 " + jitterMin + " 分钟");
     if (jitterMin > 0) await new Promise((r) => setTimeout(r, jitterMin * 60 * 1000));
   }
