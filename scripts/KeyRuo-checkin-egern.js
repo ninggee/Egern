@@ -19,6 +19,7 @@ const K_TOKEN = "keyruo_auth_token";
 const K_REFRESH = "keyruo_refresh_token";
 const K_EXPIRES = "keyruo_token_expires_at";
 const K_NOTIFIED = "keyruo_last_notified";
+const K_PENDING = "keyruo_pending_notify";
 const K_REDEEMED_DATE = "keyruo_redeemed_date";
 const CODE_URL = "https://keyruo.ninggee.cc.cd/code";
 const ACK_URL = "https://keyruo.ninggee.cc.cd/ack";
@@ -33,6 +34,13 @@ function money(v) {
 
 function beijingDate() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function inQuietHours() {
+  // 北京时间 00:00-07:30 静默（用户 2026-12-11 定）：照常签到，通知存起来早上补发
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return mins < 7 * 60 + 30;
 }
 
 function jwtExpiryMs(token) {
@@ -151,6 +159,10 @@ export default async function (ctx) {
   }
 
   function notify(title, body, dedupeKey) {
+    if (!manual && inQuietHours()) {
+      try { storeSet(ctx, K_PENDING, JSON.stringify({ title: title, body: body })); } catch (e) {}
+      return;
+    }
     if (!manual && dedupeKey) {
       const mark = beijingDate() + "|" + dedupeKey;
       if (storeGet(ctx, K_NOTIFIED) === mark) return;
@@ -161,6 +173,18 @@ export default async function (ctx) {
       body: body,
       action: { type: "openUrl", url: BASE + "/dashboard" },
     });
+  }
+
+  // 早上那轮（08:05/08:10）先补发夜间存下的通知
+  if (!manual && !inQuietHours()) {
+    try {
+      const pending = storeGet(ctx, K_PENDING);
+      if (pending) {
+        storeSet(ctx, K_PENDING, "");
+        const p = JSON.parse(pending);
+        if (p && p.title) notify(p.title, p.body || "");
+      }
+    } catch (e) {}
   }
 
   function fail(body, dedupeKey) {
