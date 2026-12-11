@@ -19,6 +19,7 @@ const K_REFRESH = "omniai_refresh_token";
 const K_EXPIRES = "omniai_token_expires_at";
 const K_EMAIL = "omniai_account_email";
 const K_NOTIFIED = "omniai_last_notified";
+const K_PENDING = "omniai_pending_notify";
 
 function money(v) {
   const n = Number(v);
@@ -29,6 +30,13 @@ function money(v) {
 function beijingDate() {
   // 北京时间日期字符串，只用来做通知去重
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function inQuietHours() {
+  // 北京时间 00:00-07:30 静默（用户 2026-12-11 定）：照常签到，通知存起来早上补发
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return mins < 7 * 60 + 30;
 }
 
 async function readJson(resp) {
@@ -58,6 +66,10 @@ export default async function (ctx) {
   }
 
   function notify(title, body, dedupeKey) {
+    if (!manual && inQuietHours()) {
+      try { ctx.storage.set(K_PENDING, JSON.stringify({ title: title, body: body })); } catch (e) {}
+      return;
+    }
     if (!manual && dedupeKey) {
       const mark = beijingDate() + "|" + dedupeKey;
       try {
@@ -70,6 +82,18 @@ export default async function (ctx) {
       body: body,
       action: { type: "openUrl", url: BASE + "/custom/daily-checkin" },
     });
+  }
+
+  // 早上那轮（08:05/08:10）先补发夜间存下的通知
+  if (!manual && !inQuietHours()) {
+    try {
+      const pending = ctx.storage.get(K_PENDING);
+      if (pending) {
+        ctx.storage.set(K_PENDING, "");
+        const p = JSON.parse(pending);
+        if (p && p.title) notify(p.title, p.body || "");
+      }
+    } catch (e) {}
   }
 
   function fail(body, dedupeKey) {
