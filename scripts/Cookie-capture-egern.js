@@ -63,18 +63,14 @@ export default async function (ctx) {
 
   // 手动运行：输出存下的值
   const which = String((ctx.env && ctx.env.CAPTURE_WHICH) || "all");
+  const out = {};
   if (which === "quark" || which === "all") {
-    const v = storeGet(ctx, K_QUARK);
-    ctx.notify({
-      title: "夸克 Cookie",
-      body: v ? v : "还没抓到。Safari 打开 pan.quark.cn 登录后刷新，再手动运行本脚本。",
-    });
+    out.quark_cookie = storeGet(ctx, K_QUARK) || "还没抓到。Safari 请求桌面网站打开 pan.quark.cn 登录刷新，或打开夸克 App 刷文件列表，再手动运行本脚本。";
+    out.quark_captured_at = storeGet(ctx, K_QUARK_AT) || "";
   }
   if (which === "pikpak" || which === "all") {
-    const v = storeGet(ctx, K_PIKPAK);
-    ctx.notify({
-      title: "PikPak 刷新令牌",
-      body: v ? v : "还没抓到。Safari 打开 mypikpak.com 重新登录一次，再手动运行本脚本。",
-    });
+    out.pikpak_refresh_token = storeGet(ctx, K_PIKPAK) || "还没抓到。Safari 打开 mypikpak.com 重新登录一次，再手动运行本脚本。";
+    out.pikpak_captured_at = storeGet(ctx, K_PIKPAK_AT) || "";
   }
+  return out;
 }
