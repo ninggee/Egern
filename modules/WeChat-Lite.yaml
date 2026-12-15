@@ -6,12 +6,12 @@
 # 注意：截图只显示第 26-69 行，前 25 行内容未知，本模块只含图内可见部分。
 
 name: "微信瘦身 · WeChat Lite Plus"
-description: "最后更新 2026-12-15 17:53 CST｜微信广告/广点通/埋点拦截，公众号广告接口返回空 JSON，大图降宽省内存。按截图复刻（图内可见部分）。"
+description: "最后更新 2026-12-15 23:56 CST｜基础版全部规则 + 公众号文章广告接口拦截 + 大图解码降级（默认1280宽）。需要 MITM 与信任证书。原作 Minis，Egern 版按原文补全。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
 compat_arguments:
-  IMAGE_MAX_WIDTH: "1080"
+  IMAGE_MAX_WIDTH: "1280"
 compat_arguments_desc: "IMAGE_MAX_WIDTH: 公众号大图最大宽度，模糊就调大，省内存就调小。"
 
 rules:
