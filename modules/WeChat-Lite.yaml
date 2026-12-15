@@ -1,0 +1,84 @@
+# 微信瘦身 · WeChat Lite Plus（Egern 版）
+# 按截图复刻：微信广告主域 + 腾讯广告联盟/GDT + 统计埋点 REJECT；
+# 公众号文章广告接口返回空 JSON（清单来自社区模块「微信公众号去广告」RuCu6）；
+# 大图解码降级：把原图/大图宽度压到 IMAGE_MAX_WIDTH，省内存，代价清晰度下降。
+# MITM 只解密 mp.weixin.qq.com、mmbiz.qpic.cn，不碰聊天/支付域。
+# 注意：截图只显示第 26-69 行，前 25 行内容未知，本模块只含图内可见部分。
+
+name: "微信瘦身 · WeChat Lite Plus"
+description: "最后更新 2026-12-15 17:53 CST｜微信广告/广点通/埋点拦截，公众号广告接口返回空 JSON，大图降宽省内存。按截图复刻（图内可见部分）。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  IMAGE_MAX_WIDTH: "1080"
+compat_arguments_desc: "IMAGE_MAX_WIDTH: 公众号大图最大宽度，模糊就调大，省内存就调小。"
+
+rules:
+  # 微信广告主域
+  - domain_suffix:
+      match: "wxs.qq.com"
+      policy: REJECT
+  - domain:
+      match: "wxsmsdy.video.qq.com"
+      policy: REJECT
+  # 腾讯广告联盟 / 广点通 (GDT)
+  - domain_suffix:
+      match: "pgdt.gtimg.cn"
+      policy: REJECT
+  - domain_suffix:
+      match: "pgdt.ugdtimg.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "gdt.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "l.qq.com"
+      policy: REJECT
+  - domain:
+      match: "sdk.e.qq.com"
+      policy: REJECT
+  - domain:
+      match: "tangram.e.qq.com"
+      policy: REJECT
+  # 统计 / 埋点
+  - domain:
+      match: "otheve.beacon.qq.com"
+      policy: REJECT
+  - domain:
+      match: "oth.str.mdt.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "pingjs.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "tajs.qq.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "ta.qq.com"
+      policy: REJECT
+
+map_locals:
+  # 公众号文章广告接口 → 直接返回空 JSON
+  - match: "^https:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\\?"
+    body: "{}"
+    status_code: 200
+    headers:
+      Content-Type: "application/json"
+  - match: "^https:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/relatedsearchword"
+    body: "{}"
+    status_code: 200
+    headers:
+      Content-Type: "application/json"
+
+url_rewrites:
+  # 大图解码降级
+  - match: "^https:\\/\\/mmbiz\\.qpic\\.cn\\/([^?]*)\\/0(\\?.*)?$"
+    location: "https://mmbiz.qpic.cn/$1/{{{IMAGE_MAX_WIDTH}}}$2"
+  - match: "^https:\\/\\/mmbiz\\.qpic\\.cn\\/([^?]*)\\/(?:2000|2048|2560|3000|4000)(\\?.*)?$"
+    location: "https://mmbiz.qpic.cn/$1/{{{IMAGE_MAX_WIDTH}}}$2"
+
+mitm:
+  hostnames:
+    - "mp.weixin.qq.com"
+    - "mmbiz.qpic.cn"
