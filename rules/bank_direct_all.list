@@ -148,9 +148,11 @@ DOMAIN-SUFFIX,cmf.biz
 DOMAIN-SUFFIX,cmf.ltd
 DOMAIN-SUFFIX,cmfchina.com
 DOMAIN-SUFFIX,cmfunds.cn
+DOMAIN-SUFFIX,joying.com
 DOMAIN-SUFFIX,test-cignacmb.com
 
 # 中信银行
+DOMAIN-SUFFIX,cfc108.com
 DOMAIN-SUFFIX,chinaamc.com
 DOMAIN-SUFFIX,citic-prudential.com.cn
 DOMAIN-SUFFIX,citic.com
@@ -204,6 +206,7 @@ DOMAIN-SUFFIX,gdb.com.cn
 
 # 平安
 DOMAIN-SUFFIX,1010-0000.com
+DOMAIN-SUFFIX,172.com
 DOMAIN-SUFFIX,18ebank.com
 DOMAIN-SUFFIX,1qianbao.cn
 DOMAIN-SUFFIX,1qianbao.com
@@ -216,20 +219,27 @@ DOMAIN-SUFFIX,4008880999.com
 DOMAIN-SUFFIX,4008880999.net
 DOMAIN-SUFFIX,eka.cn
 DOMAIN-SUFFIX,ekapay.cn
+DOMAIN-SUFFIX,lujincaifu.com
 DOMAIN-SUFFIX,mingyuanfund.com
 DOMAIN-SUFFIX,olatop.cn
 DOMAIN-SUFFIX,olatop.com
 DOMAIN-SUFFIX,olatop.net
+DOMAIN-SUFFIX,pacfc.com
+DOMAIN-SUFFIX,pafoundation.org.cn
+DOMAIN-SUFFIX,ph.com.cn
+DOMAIN-SUFFIX,pingan.cn
 DOMAIN-SUFFIX,pingan.com
 DOMAIN-SUFFIX,pingan.com.cn
 DOMAIN-SUFFIX,pingan.com.hk
 DOMAIN-SUFFIX,pinganonline.com.cn
 DOMAIN-SUFFIX,pinganventures.com
+DOMAIN-SUFFIX,yiqianbao.com
 DOMAIN-SUFFIX,yiqianbao.com.cn
 DOMAIN-SUFFIX,yiqianbao.net
 DOMAIN-SUFFIX,yqb.com
 DOMAIN-SUFFIX,yqbimg.com
 DOMAIN-SUFFIX,yqbimg.net
+DOMAIN-SUFFIX,yqbmall.com
 
 # 其他银行（v2fly）
 DOMAIN-SUFFIX,bankcomm.cn
