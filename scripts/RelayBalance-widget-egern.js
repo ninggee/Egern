@@ -18,7 +18,7 @@
 //
 // 今日新增：每家存一份快照 {base_date, base_balance, last_date, last_balance}。
 // 每次成功刷新都更新 last；跨天时把昨天的 last 余额作为今天基准，
-// 新增 = 当前余额 - 基准（签到进账为正、花超了为负，如实显示）。
+// 新增 = 当前余额 - 基准 + 今日消耗（只算进账增量，消耗另有统计，不抵扣）。
 // 首日或断档（昨天没数据）没有基准，显示「新增 —」，不编数字。
 // 已知限制：基准是「昨天最后一次刷新」的余额，不是精确零点余额——
 // 昨天最后一次刷新之后、零点之前的进出会算进今天；小组件每小时刷，误差通常很小。
@@ -196,7 +196,7 @@ async function getToken(ctx, site, forceNew) {
 }
 
 // 今日余额新增：跨天用昨日最后余额作基准；首日/断档返回 null
-function dailyGain(ctx, site, balance) {
+function dailyGain(ctx, site, balance, todayCost) {
   if (!Number.isFinite(Number(balance))) return null;
   const key = "relay_widget_daily_" + site.key;
   const today = beijingDate(0);
@@ -216,7 +216,7 @@ function dailyGain(ctx, site, balance) {
   }
   storeSet(ctx, key, JSON.stringify(rec));
   return rec.base_balance === null || rec.base_balance === undefined
-    ? null : Number(balance) - Number(rec.base_balance);
+    ? null : Number(balance) - Number(rec.base_balance) + (Number(todayCost) || 0);
 }
 
 function fmtGain(s) {
@@ -256,7 +256,7 @@ async function loadSite(ctx, site, withTrend) {
       updatedAt: Date.now(),
       mode: "ok",
     };
-    result.todayGain = dailyGain(ctx, site, result.balance);
+    result.todayGain = dailyGain(ctx, site, result.balance, result.todayCost);
     result.gainDate = beijingDate(0);
     if (withTrend) {
       try {
