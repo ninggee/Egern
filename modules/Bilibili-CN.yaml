@@ -9,7 +9,7 @@
 # 需要 MITM 与信任证书；*.bilivideo.com 在 MITM 列表里是 BTR 多线程需要。
 
 name: "哔哩哔哩增强（国内CDN版）"
-description: "最后更新 2026-12-18 14:22 CST｜B站去广告（开屏/信息流/直播购物/置顶评论）+ 空降助手（bsb.prts.cc）+ 国内阿里云 CDN 优化 + BTR 多线程下载（仅 Wi-Fi，蜂窝直通不费流量） + PCDN/P2P 屏蔽。由 95Virgo 的 Loon 插件转换，脚本来自 kokoryh/Sparkle。需要 MITM。"
+description: "最后更新 2026-12-18 14:34 CST｜B站去广告（开屏/信息流/直播购物/置顶评论）+ 空降助手（bsb.prts.cc）+ 国内阿里云 CDN 优化 + BTR 多线程下载（仅 Wi-Fi，蜂窝直通不费流量） + PCDN/P2P 屏蔽。由 95Virgo 的 Loon 插件转换，脚本来自 kokoryh/Sparkle。需要 MITM。"
 author: "95Virgo / kokoryh"
 homepage: "https://github.com/kokoryh/Sparkle/blob/master/src/script/bilibili/README.md"
 icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png"
@@ -496,7 +496,7 @@ scriptings:
       name: "bilibili.btr"
       match: "^https?://[^/]+\\.bilivideo\\.com/upgcxcode/"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/BiliBTR-wifi.js"
-      max_size: -1
+      max_size: 67108864
       timeout: 30
 
 mitm:
