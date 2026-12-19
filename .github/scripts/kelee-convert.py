@@ -88,3 +88,17 @@ out=sys.argv[1]
 with open(out,"w") as f:
     yaml.safe_dump(doc,f,allow_unicode=True,sort_keys=False,width=1000)
 print(f"rules={len(out_rules)} removed_tmead={removed} rewrites={len(doc['rewrites'])} upstream_date={meta.get('date')}")
+
+# --- 额外同步：流媒体去广告两个模块去 tmead (2026-12-19) ---
+import os
+EXTRA_SYNC=[
+ ("https://raw.githubusercontent.com/Repcz/Tool/refs/heads/X/Egern/Rules/Ads_AWAvenue.yaml","modules/Ads_AWAvenue-no-tmead.yaml"),
+ ("https://raw.githubusercontent.com/jnlaoshu/MySelf/refs/heads/main/Egern/Module/VideoAdBlock.yaml","modules/VideoAdBlock-no-tmead.yaml"),
+]
+if os.environ.get("SYNC_ALL"):
+    for url,path in EXTRA_SYNC:
+        req=urllib.request.Request(url,headers={"User-Agent":"Egern/1.0"})
+        t=urllib.request.urlopen(req,timeout=20).read().decode("utf-8")
+        lines=[l for l in t.splitlines() if "tmead" not in l]
+        with open(path,"w") as f: f.write("\n".join(lines)+"\n")
+        print(path,"lines",len(lines))
