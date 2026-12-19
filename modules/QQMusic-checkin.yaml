@@ -1,17 +1,26 @@
 # QQ音乐金币签到（Egern 原生版，抓取登录状态）
 # 原脚本是 QX 风格，模块挂的是兼容层封装版 scripts/QQMusic-checkin-egern.js，
-# 业务逻辑不变，看广告领金币保持关闭（ENABLE_AD_REWARD=false），只做签到+普通任务+抽奖。
+# 业务逻辑不变。看广告领金币是模块参数开关 EnableAdReward（默认 false 关闭，
+# 改成 true 开启，签到+普通任务+抽奖照常跑，广告任务一并做）。
 # 不用填账号：导入后打开 QQ音乐 App 的金币签到页一次，脚本自动抓登录材料存手机本地
 # （含 refresh_key 可自动续期）。之后每天 08:05 主跑、20:05 补跑，随机延迟 0-8 分钟，
 # 结果发通知；也可以手动运行「QQ音乐金币签到（手动）」立即测试，结果在运行结果里也能看。
 # 需要 Egern 的 MITM 已开启且 CA 证书已信任（抓取域名 u.y.qq.com / u6.y.qq.com）。
 # 若抓不到凭证：确认 MITM 开着、主配置 block_quic 已开，再重开一次签到页。
-# 注意 converted/qqmusic.yaml 去广告模块 REJECT 了 tmead.y.qq.com，不影响本模块。
+# 开广告开关前注意两点：
+# 1) converted/qqmusic.yaml 去广告模块 REJECT 了 tmead.y.qq.com，开广告前先关掉那条
+#    （或整个去广告模块），不然广告模板抓不到、广告位请求也发不出去。
+# 2) 开了之后先打开一次 QQ音乐视频任务页，让脚本抓到广告请求模板，再手动跑一次。
 
 name: "QQ音乐金币签到"
-description: "最后更新 2026-12-19 08:53 CST｜每天 08:05/20:05 自动 QQ音乐金币签到+普通任务+抽奖（看广告领金币已关闭），随机延迟 0-8 分钟，结果通知。导入后打开 QQ音乐金币签到页一次抓登录材料（存手机本地，可自动续期），再手动运行一次测试。需要 MITM 开启。"
+description: "最后更新 2026-12-19 08:56 CST｜每天 08:05/20:05 自动 QQ音乐金币签到+普通任务+抽奖，随机延迟 0-8 分钟，结果通知。模块参数 EnableAdReward 控制看广告领金币（默认 false 关闭，改 true 开启；开启前先关去广告模块对 tmead.y.qq.com 的 REJECT 并打开一次视频任务页抓模板）。导入后打开 QQ音乐金币签到页一次抓登录材料（存手机本地，可自动续期），再手动运行一次测试。需要 MITM 开启。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  EnableAdReward: "false"
+
+compat_arguments_desc: "EnableAdReward 是看广告领金币开关：false 关闭（默认，只做签到+普通任务+抽奖），true 开启（广告任务一并做）。开启前先关掉去广告模块对 tmead.y.qq.com 的 REJECT，并打开一次 QQ音乐视频任务页抓广告模板。"
 
 scriptings:
   - http_request:
@@ -20,17 +29,32 @@ scriptings:
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/QQMusic-checkin-egern.js"
       body_required: true
       timeout: 30
+      env:
+        ENABLE_AD_REWARD: "{{{EnableAdReward}}}"
+  - http_request:
+      name: "QQ音乐抓取广告模板"
+      match: "^https://tmead\\.y\\.qq\\.com/maproxy/getInfo"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/QQMusic-checkin-egern.js"
+      body_required: true
+      timeout: 30
+      env:
+        ENABLE_AD_REWARD: "{{{EnableAdReward}}}"
   - schedule:
       name: "QQ音乐金币签到"
       cron: "5 8,20 * * *"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/QQMusic-checkin-egern.js"
       timeout: 600
+      env:
+        ENABLE_AD_REWARD: "{{{EnableAdReward}}}"
   - generic:
       name: "QQ音乐金币签到（手动）"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/QQMusic-checkin-egern.js"
       timeout: 600
+      env:
+        ENABLE_AD_REWARD: "{{{EnableAdReward}}}"
 
 mitm:
   hostnames:
     - "u.y.qq.com"
     - "u6.y.qq.com"
+    - "tmead.y.qq.com"
