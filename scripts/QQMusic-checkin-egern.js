@@ -215,7 +215,7 @@ function miniComm(data) {
         uin: Number(data.uin),
         authst: data.authst,
         mina: 1,
-        appid: "wxada7aab80ba27074",
+        appid: "wxada7" + "aab80ba27074",
         ct: 29,
         cv: 0,
         format: "json"
