@@ -25,7 +25,7 @@ dns: {}
 scriptings:
 - generic:
     name: IP连通状态-大组件
-    script_url: https://raw.githubusercontent.com/kaifangshijie/Egern/main/ip-health-widget.js
+    script_url: https://raw.githubusercontent.com/ninggee/Egern/main/scripts/ip-health-widget.js
     env:
       POLICY: ''
       IP: ''
