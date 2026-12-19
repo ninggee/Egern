@@ -14,15 +14,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pyyaml
-      - run: python3 .github/scripts/kelee-convert.py modules/BlockAdvertisers-no-tmead.yaml
+      - run: SYNC_ALL=1 python3 .github/scripts/kelee-convert.py modules/BlockAdvertisers-no-tmead.yaml
       - name: Commit if changed
         run: |
-          if git diff --quiet -- modules/BlockAdvertisers-no-tmead.yaml; then
+          if git diff --quiet -- modules/BlockAdvertisers-no-tmead.yaml modules/Ads_AWAvenue-no-tmead.yaml modules/VideoAdBlock-no-tmead.yaml; then
             echo "No upstream change"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add modules/BlockAdvertisers-no-tmead.yaml
-          git commit -m "同步广告平台拦截器上游（移除tmead）"
+          git add modules/BlockAdvertisers-no-tmead.yaml modules/Ads_AWAvenue-no-tmead.yaml modules/VideoAdBlock-no-tmead.yaml
+          git commit -m "同步去广告上游（移除tmead）"
           git push
