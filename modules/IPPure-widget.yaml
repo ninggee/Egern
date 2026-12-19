@@ -1,0 +1,31 @@
+name: IPPure 纯净度检测
+description: 检测当前出口节点、IP 纯净度、归属地、ASN、住宅/原生属性及风险评分。Egern 小组件版，数据源 my.ippure.com，风险分级照 Orion 原脚本。
+author: Orion（Egern 小组件适配 Milo）
+homepage: https://ippure.com
+icon: shield.checkered
+env_schema:
+  TITLE:
+    name: 面板标题
+    default_value: IPPure
+  TIMEOUT:
+    name: 超时秒数
+    default_value: '8'
+  SHOW_TIMEZONE:
+    name: 显示时区（大号）
+    default_value: '0'
+    options:
+    - '0'
+    - '1'
+  POLICY:
+    name: 检测策略
+    description: 检测哪个策略组或节点的出口 IP；留空按分流规则
+dns: {}
+scriptings:
+- generic:
+    name: IPPure 纯净度检测
+    script_url: https://raw.githubusercontent.com/ninggee/Egern/main/scripts/ippure-widget.js
+    update_interval: 3600
+    timeout: 30
+widgets:
+- name: IPPure 纯净度检测
+  script_name: IPPure 纯净度检测
