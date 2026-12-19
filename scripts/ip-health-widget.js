@@ -61,8 +61,8 @@ export default async function(ctx){
     {type:"stack",direction:"row",alignItems:"center",gap:5,children:[
       {type:"image",src:"sf-symbol:shield.checkered",width:13,height:13,color:C.accent},
       T("IP连通状态",13,C.text,"semibold"),{type:"spacer"},
-      T(score+" 分",13,scoreColor,"bold")]},
-    T(maskIp(info.query,mask),family==="systemSmall"?15:18,C.text,"bold"),
+      T(score+" 分",(family==="systemLarge"||family==="systemExtraLarge")?20:13,scoreColor,"bold")]},
+    T(maskIp(info.query,mask),family==="systemSmall"?15:((family==="systemLarge"||family==="systemExtraLarge")?26:18),C.text,"bold"),
     T([info.country,info.regionName,info.city].filter(Boolean).join(" · "),11,C.dim),
     T(type+" · "+(info.as||""),11,C.dim),
   ];
@@ -70,6 +70,10 @@ export default async function(ctx){
     rows.push(T(info.isp||info.org||"",11,C.dim));
     rows.push({type:"stack",direction:"row",gap:10,children:[
       svc("ChatGPT",chatgpt),svc("Claude",claude),svc("Netflix",netflix),svc("YouTube",youtube)]});
+  }
+  if(family==="systemLarge"||family==="systemExtraLarge"){
+    rows.push(T("代理 "+(info.proxy?"是":"否")+" · 机房 "+(info.hosting?"是":"否")+" · 移动网络 "+(info.mobile?"是":"否"),12,C.dim));
+    rows.push(T("组织 "+(info.org||"-"),12,C.dim));
   }
   rows.push({type:"spacer"});
   rows.push({type:"stack",direction:"row",children:[T(new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}),10,C.dim),{type:"spacer"},T(label,10,C.dim)]});
