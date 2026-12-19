@@ -31,19 +31,19 @@ def parse_rule(s):
             elif ch==')':
                 depth-=1
                 if depth==0: parts.append(inner[start+1:i])
-        d={op.lower(): [parse_rule(p) if re.match(r'^(AND|OR|NOT),',p.strip()) else parse_simple(p, None) for p in parts]}
-        if policy: d["policy"]=policy
-        return d
+        inner={"match":[parse_rule(p) if re.match(r'^(AND|OR|NOT),',p.strip()) else parse_simple(p, None) for p in parts]}
+        if policy: inner["policy"]=policy
+        return {op.lower(): inner}
     return parse_simple(s, None)
 
 def parse_simple(s, _):
     parts=[p.strip() for p in s.split(",")]
     typ=parts[0].lower().replace("-","_")
-    d={typ: {"match": parts[1]}}
+    inner={"match": parts[1]}
     if len(parts)>2 and parts[2] in ("REJECT","DIRECT","PROXY"):
-        d["policy"]=parts[2]
-    if "no-resolve" in parts: d[typ]["no_resolve"]=True
-    return d
+        inner["policy"]=parts[2]
+    if "no-resolve" in parts: inner["no_resolve"]=True
+    return {typ: inner}
 
 # fix: nested simple rules inside AND/OR should not carry policy; top-level must
 EXTRA=[  # meilidi 去广告补充中可莉未覆盖的 6 条 (2026-12-19)
@@ -58,7 +58,7 @@ for r in rules:
         removed+=1; continue  # 三联盟改 jq 伪造无填充，不再 REJECT (2026-12-19)
     out_rules.append(parse_rule(r))
 for d in EXTRA:
-    out_rules.append({"domain_suffix":{"match":d},"policy":"REJECT"})
+    out_rules.append({"domain_suffix":{"match":d,"policy":"REJECT"}})
 
 import yaml
 desc = meta.get("desc","").replace("\\n","\n")
