@@ -57,7 +57,7 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/6
 
 // ===== 新增：看广告领金币总开关 =====
 // false = 关闭看广告领金币；true = 开启
-const ENABLE_AD_REWARD = false;
+let ENABLE_AD_REWARD = false; // 默认关闭，模块参数 EnableAdReward=true 时开启
 // ======================================
 
 // ===== 每个广告位请求前延迟 1 秒 =====
@@ -936,6 +936,7 @@ function zzcSign(payload) {
 
 export default async function (ctx) {
   CTX = ctx;
+  ENABLE_AD_REWARD = /^(true|1|yes|on)$/i.test(String((ctx.env && ctx.env.ENABLE_AD_REWARD) || "").trim());
   LAST_NOTIFY = null;
   if (ctx.request) {
     // http_request 抓取：读出 body 供原脚本解析 ActID/ScenesID，再原样放行
