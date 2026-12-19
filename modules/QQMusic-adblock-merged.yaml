@@ -1,0 +1,101 @@
+# QQ音乐去广告（合并版，tmead 可开关）
+# 合并 yisa converted/qqmusic.yaml 的 url_rewrites 与可莉 QQ音乐去广告的 DOMAIN 规则，取并集。
+# tmead.y.qq.com / tmeadbak.y.qq.com / tmeadquic.y.qq.com 三个域名单独走模块参数 TmeadPolicy：
+#   REJECT（默认）= 照常拦截，去广告完整，但 QQ音乐金币签到的看广告领金币用不了；
+#   DIRECT = 放行，配合签到模块 EnableAdReward=true 跑广告金币（模板抓取+广告位请求）。
+# tmead 只用 DOMAIN 规则拦、不用 url_rewrite，这样一个参数就能开关，不会被重写阶段绕过。
+# tmead 的 MITM 由签到模块自己挂，本模块不挂。
+# 用法：导入本模块后，关掉旧的两个 QQ音乐去广告模块（converted/qqmusic 和可莉版），只留这一个。
+
+name: "QQ音乐去广告（合并版）"
+description: "最后更新 2026-12-19 09:08 CST｜yisa + 可莉两版 QQ音乐去广告取并集。模块参数 TmeadPolicy 控制 tmead 三个域名：REJECT 拦截（默认）/ DIRECT 放行（配合金币签到 EnableAdReward=true 跑广告金币）。导入后关掉旧的两个 QQ音乐去广告模块，只留这一个。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  TmeadPolicy: "REJECT"
+
+compat_arguments_desc: "TmeadPolicy 控制 tmead.y.qq.com / tmeadbak.y.qq.com / tmeadquic.y.qq.com 三个域名：REJECT=拦截（默认，去广告完整，广告金币不能用）；DIRECT=放行（配合 QQ音乐金币签到模块 EnableAdReward=true）。改完保存即生效，不用重导入。"
+
+rules:
+  - domain:
+      match: "adstats.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "ad.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "adcdn.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "adcdn6.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "adexpo.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "adclick.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "mc.tencentmusic.com"
+      policy: REJECT
+  - domain:
+      match: "monitor.music.qq.com"
+      policy: REJECT
+  - domain:
+      match: "tmead.y.qq.com"
+      policy: "{{{TmeadPolicy}}}"
+  - domain:
+      match: "tmeadbak.y.qq.com"
+      policy: "{{{TmeadPolicy}}}"
+  - domain:
+      match: "tmeadquic.y.qq.com"
+      policy: "{{{TmeadPolicy}}}"
+
+url_rewrites:
+  - match: ^https://ad\.tencentmusic\.com/
+    location: http://reject/
+  - match: ^https://mc\.tencentmusic\.com/
+    location: http://reject/
+  - match: ^https://c6\.y\.qq\.com/tips/fcgi-bin/fcg_get_advert\.fcg
+    location: http://reject/
+  - match: ^https://c6\.y\.qq\.com/musichall/fcgi-bin/3g_get_mymusic_topbanner\.fcg
+    location: http://reject/
+  - match: ^https://shc6\.y\.qq\.com/tips/fcgi-bin/fcg_get_advert\.fcg
+    location: http://reject/
+  - match: ^https://shc6\.y\.qq\.com/musichall/fcgi-bin/3g_get_mymusic_topbanner\.fcg
+    location: http://reject/
+  - match: ^https://music\.y\.qq\.com/maproxy/getPbCompressAd
+    location: http://reject/
+  - match: ^https://music\.y\.qq\.com/mareportbatch/
+    location: http://reject/
+  - match: ^https://report\.tencentmusic\.com/
+    location: http://reject/
+  - match: ^https://monitor\.music\.qq\.com/
+    location: http://reject/
+  - match: ^https://sdkreport\.e\.qq\.com/
+    location: http://reject/
+  - match: ^https://adcdn6\.tencentmusic\.com/
+    location: http://reject/
+  - match: ^https://adsmind\.gdtimg\.com/
+    location: http://reject/
+  - match: ^https://us\.l\.qq\.com/exapp
+    location: http://reject/
+  - match: ^https://xs\.gdt\.qq\.com/style_factory/
+    location: http://reject/
+
+mitm:
+  hostnames:
+    includes:
+      - ad.tencentmusic.com
+      - mc.tencentmusic.com
+      - c6.y.qq.com
+      - shc6.y.qq.com
+      - music.y.qq.com
+      - report.tencentmusic.com
+      - monitor.music.qq.com
+      - sdkreport.e.qq.com
+      - adcdn6.tencentmusic.com
+      - adsmind.gdtimg.com
+      - us.l.qq.com
+      - xs.gdt.qq.com
