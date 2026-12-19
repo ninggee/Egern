@@ -36,6 +36,7 @@ scriptings:
     timeout: 30
 widgets:
 - name: IP连通状态-大组件
+  script_name: IP连通状态-大组件
   env:
     POLICY: ''
     IP: ''
