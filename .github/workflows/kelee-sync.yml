@@ -1,0 +1,28 @@
+name: Sync BlockAdvertisers (no tmead)
+on:
+  schedule:
+    - cron: '37 2 * * *'   # 10:37 Beijing
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml
+      - run: python3 .github/scripts/kelee-convert.py modules/BlockAdvertisers-no-tmead.yaml
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- modules/BlockAdvertisers-no-tmead.yaml; then
+            echo "No upstream change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/BlockAdvertisers-no-tmead.yaml
+          git commit -m "同步广告平台拦截器上游（移除tmead）"
+          git push
