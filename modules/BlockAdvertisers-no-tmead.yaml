@@ -1,5 +1,5 @@
 name: 广告平台拦截器（无tmead）
-description: '同步自可莉上游 2026-10-02 13:57:49，已移除 tmead.y.qq.com/tmeadbak/tmeadcomm 三条（QQ音乐广告金币用）。更新 2026-12-19 12:55 CST。
+description: '同步自可莉上游 2026-10-02 13:57:49，已移除 tmead.y.qq.com/tmeadbak/tmeadcomm 三条（QQ音乐广告金币用）。
 
   此插件是所有去广告插件的依赖，只针对广告平台处理。你依然需要安装其他去广告插件来搭配使用，并确保此插件始终排序在顶部。
 
