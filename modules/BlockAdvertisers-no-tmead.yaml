@@ -1066,6 +1066,24 @@ rules:
 - domain:
     match: ep7.facebook.com
   policy: REJECT
+- domain_suffix:
+    match: pangolin-sdk-toutiao.com
+  policy: REJECT
+- domain_suffix:
+    match: kuaishouzt.com
+  policy: REJECT
+- domain_suffix:
+    match: cpro.baidu.com
+  policy: REJECT
+- domain_suffix:
+    match: ads.service.kugou.com
+  policy: REJECT
+- domain_suffix:
+    match: mediav.com
+  policy: REJECT
+- domain_suffix:
+    match: admaster.com.cn
+  policy: REJECT
 rewrites:
 - match: (?i)^https://video-dsp\.pddpic\.com/market-dsp-video/
   actions:
