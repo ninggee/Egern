@@ -47,13 +47,15 @@ def parse_simple(s, _):
 
 # fix: nested simple rules inside AND/OR should not carry policy; top-level must
 EXTRA=[  # meilidi 去广告补充中可莉未覆盖的 6 条 (2026-12-19)
- "pangolin-sdk-toutiao.com","kuaishouzt.com","cpro.baidu.com",
+ "kuaishouzt.com","cpro.baidu.com",
  "ads.service.kugou.com","mediav.com","admaster.com.cn"]
 out_rules=[]
 removed=0
 for r in rules:
     if "tmead" in r:
         removed+=1; continue
+    if any(k in r for k in ("pangolin","pangle.io","open.e.kuaishou","gdt.qq.com")):
+        removed+=1; continue  # 三联盟改 jq 伪造无填充，不再 REJECT (2026-12-19)
     out_rules.append(parse_rule(r))
 for d in EXTRA:
     out_rules.append({"domain_suffix":{"match":d},"policy":"REJECT"})
@@ -70,7 +72,10 @@ doc={
  "dns":{},
  "rules":out_rules,
  "rewrites":[],
- "mitm":{"hostnames":{"includes":["video-dsp.pddpic.com","t-dsp.pinduoduo.com","images.pinduoduo.com"]}},
+ "body_rewrites":[{"response_jq":{
+   "match":r"^https?:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ|mi\.gdt\.qq\.com\/gdt_mview\.fcg)",
+   "filter":'if has("message") then {"request_id":"F5617E54-3FF4-4052-9B09-4227D09B5105","status_code":20001,"reason":112} elif has("ret") and .ret == 0 then .ret = 102006 elif has("result") and .result == 1 then .result = 40003 else . end'}}],
+ "mitm":{"hostnames":{"includes":["video-dsp.pddpic.com","t-dsp.pinduoduo.com","images.pinduoduo.com","api-access.pangolin-sdk-toutiao.com","open.e.kuaishou.com","mi.gdt.qq.com"]}},
 }
 for rw in rewrites:
     m=re.match(r'request if \$\{url\} ~= /(.+)/i then reject\((\d+)\)', rw)
