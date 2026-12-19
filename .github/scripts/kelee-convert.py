@@ -46,12 +46,17 @@ def parse_simple(s, _):
     return d
 
 # fix: nested simple rules inside AND/OR should not carry policy; top-level must
+EXTRA=[  # meilidi 去广告补充中可莉未覆盖的 6 条 (2026-12-19)
+ "pangolin-sdk-toutiao.com","kuaishouzt.com","cpro.baidu.com",
+ "ads.service.kugou.com","mediav.com","admaster.com.cn"]
 out_rules=[]
 removed=0
 for r in rules:
     if "tmead" in r:
         removed+=1; continue
     out_rules.append(parse_rule(r))
+for d in EXTRA:
+    out_rules.append({"domain_suffix":{"match":d},"policy":"REJECT"})
 
 import yaml
 desc = meta.get("desc","").replace("\\n","\n")
