@@ -66,12 +66,6 @@ rules:
 - domain_suffix:
     match: ctobsnssdk.com
   policy: REJECT
-- domain_suffix:
-    match: pangle.io
-  policy: REJECT
-- domain_keyword:
-    match: pangolin
-  policy: REJECT
 - domain_keyword:
     match: pglstatp
   policy: REJECT
@@ -119,12 +113,6 @@ rules:
   policy: REJECT
 - domain:
     match: gdfp.gifshow.com
-  policy: REJECT
-- domain:
-    match: open.e.kuaishou.com
-  policy: REJECT
-- domain:
-    match: open.e.kuaishou.cn
   policy: REJECT
 - domain:
     match: adtrack.e.kuaishou.com
@@ -377,9 +365,6 @@ rules:
   policy: REJECT
 - domain_keyword:
     match: ad.hunyuan.tencent.com
-  policy: REJECT
-- domain_suffix:
-    match: gdt.qq.com
   policy: REJECT
 - domain_suffix:
     match: l.qq.com
@@ -1067,9 +1052,6 @@ rules:
     match: ep7.facebook.com
   policy: REJECT
 - domain_suffix:
-    match: pangolin-sdk-toutiao.com
-  policy: REJECT
-- domain_suffix:
     match: kuaishouzt.com
   policy: REJECT
 - domain_suffix:
@@ -1101,9 +1083,16 @@ rewrites:
   actions:
   - respond:
       status: 404
+body_rewrites:
+- response_jq:
+    match: ^https?:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ|mi\.gdt\.qq\.com\/gdt_mview\.fcg)
+    filter: if has("message") then {"request_id":"F5617E54-3FF4-4052-9B09-4227D09B5105","status_code":20001,"reason":112} elif has("ret") and .ret == 0 then .ret = 102006 elif has("result") and .result == 1 then .result = 40003 else . end
 mitm:
   hostnames:
     includes:
     - video-dsp.pddpic.com
     - t-dsp.pinduoduo.com
     - images.pinduoduo.com
+    - api-access.pangolin-sdk-toutiao.com
+    - open.e.kuaishou.com
+    - mi.gdt.qq.com
