@@ -1,0 +1,44 @@
+name: IP连通状态-大组件
+description: 在Egern 主屏幕／锁屏小组件里显示当前出口IP的 健康分、原生/机房类型、ASN、AI和流媒体可用情况。有bug反馈尽量修 ！
+author: Muse for Candy
+icon: shield.checkered
+env_schema:
+  POLICY:
+    name: 检测策略
+    description: 检测哪个策略组或节点的出口 IP (如 Proxy、香港)；留空按 Egern 分流规则
+  MASK_IP:
+    name: IP 打码
+    description: 隐藏 IP 中间段，默认开启
+    default_value: 'true'
+    options:
+    - 'true'
+    - 'false'
+  REFRESH_MINUTES:
+    name: 刷新间隔（分钟）
+    description: 小组件刷新间隔，默认 10 分钟
+    default_value: '10'
+  LABEL:
+    name: 名称
+    description: 显示在右下角，用来区分多个小组件；不填时显示 IP
+    default_value: IP
+dns: {}
+scriptings:
+- generic:
+    name: IP连通状态-大组件
+    script_url: https://raw.githubusercontent.com/kaifangshijie/Egern/main/ip-health-widget.js
+    env:
+      POLICY: ''
+      IP: ''
+      MASK_IP: 'true'
+      REFRESH_MINUTES: '10'
+      LABEL: IP
+    update_interval: 3600
+    timeout: 30
+widgets:
+- name: IP连通状态-大组件
+  env:
+    POLICY: ''
+    IP: ''
+    MASK_IP: 'true'
+    REFRESH_MINUTES: '10'
+    LABEL: IP
