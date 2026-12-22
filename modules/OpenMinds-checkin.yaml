@@ -1,0 +1,49 @@
+# OpenMinds 每日领取（Egern 原生版，抓取登录状态）
+# 这个站登录开了 Turnstile 人机验证，脚本没法用邮箱密码自动登录，
+# 所以不用填账号：导入后在 Safari 打开 openminds.one/dashboard 并保持登录，
+# 脚本会自动抓取登录状态（收到「已抓到登录状态」通知即成功），之后每天
+# 00:05 / 08:05 / 20:05 自动领取（余额补满到每日额度，当前 $200），
+# 后两次是补领兜底，今日已领会静默跳过，有邀请奖励待领会顺带领掉。
+# 登录状态过期会自动续期，续不上会通知你再打开一次站点。
+# 需要 Egern 的 MITM 已开启且 CA 证书已信任（抓取靠 MITM，域名 openminds.one）。
+
+name: "OpenMinds 每日领取"
+description: "最后更新 2026-12-22 08:54 CST｜每天 00:05/08:05/20:05 自动领取 openminds.one 每日额度（补满机制），定时随机延迟 0-8 分钟，成功/失败通知（00:00-07:30 静默，早上补发），已领静默。登录有 Turnstile 验证不用填账号：导入后 Safari 打开 Dashboard 保持登录，收到「已抓到登录状态」通知后再手动运行一次测试。需要 MITM 开启。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+compat_arguments:
+  AuthToken: ""
+  RefreshToken: ""
+
+compat_arguments_desc: "一般不用填，打开 Dashboard 就能自动抓取。只有抓取不成功时才手动填：AuthToken / RefreshToken 是站点 localStorage 里的 auth_token / refresh_token，只存在手机本地，不要分享给别人。"
+
+scriptings:
+  - http_request:
+      name: "OpenMinds 抓取登录状态"
+      match: "^https://openminds\\.one/api/v1/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OpenMinds-checkin-egern.js"
+  - http_response:
+      name: "OpenMinds 抓取续期凭据"
+      match: "^https://openminds\\.one/api/v1/auth/(login|refresh)"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OpenMinds-checkin-egern.js"
+      body_required: true
+  - schedule:
+      name: "OpenMinds 每日领取"
+      cron: "5 0,8,20 * * *"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OpenMinds-checkin-egern.js"
+      timeout: 600
+      env:
+        OPENMINDS_AUTH_TOKEN: "{{{AuthToken}}}"
+        OPENMINDS_REFRESH_TOKEN: "{{{RefreshToken}}}"
+  - generic:
+      name: "OpenMinds 每日领取（手动）"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/OpenMinds-checkin-egern.js"
+      timeout: 30
+      env:
+        OPENMINDS_AUTH_TOKEN: "{{{AuthToken}}}"
+        OPENMINDS_REFRESH_TOKEN: "{{{RefreshToken}}}"
+
+mitm:
+  hostnames:
+    - "openminds.one"
