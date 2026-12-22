@@ -1,14 +1,15 @@
 # 中转站余额小组件（Egern 原生版，仿 Hark 订阅流量仪表盘版式）
-# 显示 OmniAi / ChatflowsAI / 星驰API / KeyRuo 四个中转站的余额 + 今日使用量，
+# 显示 OmniAi / ChatflowsAI / 星驰API / KeyRuo / OpenMinds 五个中转站的余额 + 今日使用量，
 # 大号组件带近 7 天用量柱状图，锁屏组件显示总余额和今日已用。
 # OmniAi / ChatflowsAI / KeyRuo 在参数里填邮箱密码自动登录
 # （KeyRuo 2026-12-11 起新邮箱账号，和签到模块共用登录状态）；
-# 星驰没法自动登录，靠抓取：Safari 打开 Dashboard 保持登录即可
+# 星驰 / OpenMinds 没法自动登录，靠抓取：Safari 打开 Dashboard 保持登录即可
+# （OpenMinds 和每日领取模块共用登录状态，装了领取模块就不用重复抓）
 # 今日新增：以昨日最后一次刷新的余额为基准（非精确零点），首日/断档显示 —。
 # （需要 Egern MITM 开启且 CA 已信任）。凭据只存在手机本地。
 
 name: "中转站余额"
-description: "最后更新 2026-12-16 11:08 CST｜OmniAi/ChatflowsAI/星驰/KeyRuo 四站余额+今日使用量+今日新增（以昨日最后余额为基准，首日显示—）小组件（大号带近7天柱状图）。参数填 OmniAi、ChatflowsAI、KeyRuo 邮箱密码（KeyRuo 已改账号密码登录）；星驰打开 Dashboard 抓取登录状态。需要 MITM 开启（仅星驰）。"
+description: "最后更新 2026-12-22 08:59 CST｜OmniAi/ChatflowsAI/星驰/KeyRuo/OpenMinds 五站余额+今日使用量+今日新增（以昨日最后余额为基准，首日显示—）小组件（大号带近7天柱状图）。参数填 OmniAi、ChatflowsAI、KeyRuo 邮箱密码；星驰、OpenMinds 打开 Dashboard 抓取登录状态。需要 MITM 开启（星驰/OpenMinds）。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
@@ -53,11 +54,11 @@ scriptings:
       timeout: 30
   - http_request:
       name: "中转站余额 抓取登录状态"
-      match: "^https://xingchiapi\\.com/api/v1/"
+      match: "^https://(xingchiapi\\.com|openminds\\.one)/api/v1/"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayBalance-widget-egern.js"
   - http_response:
       name: "中转站余额 抓取续期凭据"
-      match: "^https://xingchiapi\\.com/api/v1/auth/"
+      match: "^https://(xingchiapi\\.com|openminds\\.one)/api/v1/auth/"
       script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayBalance-widget-egern.js"
       body_required: true
 
@@ -68,3 +69,4 @@ widgets:
 mitm:
   hostnames:
     - "xingchiapi.com"
+    - "openminds.one"
