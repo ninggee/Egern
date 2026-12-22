@@ -6,24 +6,29 @@ mitm:
   hostnames:
     includes:
       - agentrouter.org
+      - "*.agentrouter.org"
       - keyruo.com
+      - "*.keyruo.com"
       - xingchiapi.com
+      - "*.xingchiapi.com"
       - sub.omniai.cc
+      - "*.sub.omniai.cc"
       - ai.chatflowsai.com
+      - "*.ai.chatflowsai.com"
 
 header_rewrites:
   - replace:
-      match: "^https://(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(/|$)"
+      match: "^https://([a-zA-Z0-9-]+\\.)*(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(:[0-9]+)?(/|$)"
       name: User-Agent
       value: "codex_cli_rs/0.178.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464"
       type: request
   - replace:
-      match: "^https://(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(/|$)"
+      match: "^https://([a-zA-Z0-9-]+\\.)*(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(:[0-9]+)?(/|$)"
       name: originator
       value: "codex_cli_rs"
       type: request
   - replace:
-      match: "^https://(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(/|$)"
+      match: "^https://([a-zA-Z0-9-]+\\.)*(agentrouter\\.org|keyruo\\.com|xingchiapi\\.com|sub\\.omniai\\.cc|ai\\.chatflowsai\\.com)(:[0-9]+)?(/|$)"
       name: version
       value: "0.178.0"
       type: request
