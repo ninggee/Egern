@@ -9,7 +9,7 @@
 # （需要 Egern MITM 开启且 CA 已信任）。凭据只存在手机本地。
 
 name: "中转站余额"
-description: "最后更新 2026-12-22 08:59 CST｜OmniAi/ChatflowsAI/星驰/KeyRuo/OpenMinds 五站余额+今日使用量+今日新增（以昨日最后余额为基准，首日显示—）小组件（大号带近7天柱状图）。参数填 OmniAi、ChatflowsAI、KeyRuo 邮箱密码；星驰、OpenMinds 打开 Dashboard 抓取登录状态。需要 MITM 开启（星驰/OpenMinds）。"
+description: "最后更新 2026-12-22 09:02 CST｜OmniAi/ChatflowsAI/星驰/KeyRuo/OpenMinds 五站余额+今日使用量+今日新增（以昨日最后余额为基准，首日显示—）小组件（大号带近7天柱状图）。参数填 OmniAi、ChatflowsAI、KeyRuo 邮箱密码；星驰、OpenMinds 打开 Dashboard 抓取登录状态。需要 MITM 开启（星驰/OpenMinds）。"
 author: "Milo"
 homepage: "https://github.com/ninggee/Egern"
 
