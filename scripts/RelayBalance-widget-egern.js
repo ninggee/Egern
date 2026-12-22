@@ -404,7 +404,7 @@ function smallWidget(ctx, list) {
 function mediumWidget(ctx, list) {
   const t = totals(list);
   return {
-    type: "widget", padding: 14, gap: 7, backgroundGradient: bg(), refreshAfter: refreshAt(ctx),
+    type: "widget", padding: 12, gap: 5, backgroundGradient: bg(), refreshAfter: refreshAt(ctx),
     children: [
       header(ctx, list),
       ...list.map((s, i) => siteRow(s, i, 300, false)),
@@ -423,30 +423,46 @@ function mediumWidget(ctx, list) {
 
 function largeWidget(ctx, list) {
   const t = totals(list);
+  // 五站时压缩：去掉每站单独的近7天行，柱状图并到详情行右侧
+  const compact = list.length > 4;
   return {
-    type: "widget", padding: 16, gap: 10, backgroundGradient: bg(), refreshAfter: refreshAt(ctx),
+    type: "widget", padding: compact ? 14 : 16, gap: compact ? 7 : 10, backgroundGradient: bg(), refreshAfter: refreshAt(ctx),
     children: [
       header(ctx, list),
       {
         type: "stack", direction: "row", gap: 8,
         children: [
-          glass([T("总余额", 10, C.dim, "medium"), T(money(t.balance), 20, C.text, "bold")], { flex: 1, padding: [10, 12], borderRadius: 16, gap: 3 }),
-          glass([T("今日已用", 10, C.dim, "medium"), T(money(t.today), 20, C.accent, "bold")], { flex: 1, padding: [10, 12], borderRadius: 16, gap: 3 }),
-          glass([T("今日请求", 10, C.dim, "medium"), T(String(t.requests), 20, C.text, "bold")], { flex: 1, padding: [10, 12], borderRadius: 16, gap: 3 }),
+          glass([T("总余额", 10, C.dim, "medium"), T(money(t.balance), compact ? 17 : 20, C.text, "bold")], { flex: 1, padding: [8, 12], borderRadius: 16, gap: 2 }),
+          glass([T("今日已用", 10, C.dim, "medium"), T(money(t.today), compact ? 17 : 20, C.accent, "bold")], { flex: 1, padding: [8, 12], borderRadius: 16, gap: 2 }),
+          glass([T("今日请求", 10, C.dim, "medium"), T(String(t.requests), compact ? 17 : 20, C.text, "bold")], { flex: 1, padding: [8, 12], borderRadius: 16, gap: 2 }),
         ],
       },
       ...list.map((s, i) => {
         const color = PALETTE[i % PALETTE.length];
         const row = siteRow(s, i, 300, true);
         if (s.mode !== "error" && s.trend) {
-          row.children.push({
-            type: "stack", direction: "row", alignItems: "center", gap: 6,
-            children: [
-              T("近7天", 9, C.dim),
-              { type: "image", src: trendSvg(s.trend, color, 84, 18), width: 84, height: 18 },
-              T(money(s.trend.reduce((a, b) => a + b, 0)), 9, C.dim),
-            ],
-          });
+          if (compact) {
+            const detail = row.children[row.children.length - 1];
+            row.children[row.children.length - 1] = {
+              type: "stack", direction: "row", alignItems: "center", gap: 6,
+              children: [
+                detail,
+                { type: "spacer" },
+                T("近7天", 9, C.dim),
+                { type: "image", src: trendSvg(s.trend, color, 70, 14), width: 70, height: 14 },
+                T(money(s.trend.reduce((a, b) => a + b, 0)), 9, C.dim),
+              ],
+            };
+          } else {
+            row.children.push({
+              type: "stack", direction: "row", alignItems: "center", gap: 6,
+              children: [
+                T("近7天", 9, C.dim),
+                { type: "image", src: trendSvg(s.trend, color, 84, 18), width: 84, height: 18 },
+                T(money(s.trend.reduce((a, b) => a + b, 0)), 9, C.dim),
+              ],
+            });
+          }
         }
         return row;
       }),
