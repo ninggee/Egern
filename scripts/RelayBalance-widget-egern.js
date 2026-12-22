@@ -1,6 +1,6 @@
 // 中转站余额小组件 — Egern 原生小组件（仿 Hark 订阅流量仪表盘版式）
 //
-// 显示 OmniAi / ChatflowsAI / 星驰API / KeyRuo 四个 Sub2API 中转站的
+// 显示 OmniAi / ChatflowsAI / 星驰API / KeyRuo / OpenMinds 五个 Sub2API 中转站的
 // 余额 + 今日使用量（实际扣费 / 请求数 / Token），大号组件带近 7 天用量柱状图。
 //
 // 接口（2026-12-10 从站点 Dashboard JS 核实，四个站未登录均返回 401）：
@@ -13,7 +13,7 @@
 //   OmniAi / ChatflowsAI / KeyRuo：模块参数里填邮箱密码，脚本自动登录
 //   （token 缓存复用；KeyRuo 2026-12-11 起是新注册的邮箱账号，storage key
 //   用 keyruo2_*，和 KeyRuo 签到模块共用同一份登录状态）；
-//   星驰：登录有 Turnstile 没法自动登录，靠 MITM 抓取，
+//   星驰 / OpenMinds：登录有 Turnstile 没法自动登录，靠 MITM 抓取，
 //   在 Safari 打开 Dashboard 保持登录即可，token 存 ctx.storage 自动续期。
 //
 // 今日新增：每家存一份快照 {base_date, base_balance, last_date, last_balance}。
@@ -29,9 +29,11 @@ const SITES = [
   { key: "chatflowsai", name: "ChatflowsAI", base: "https://ai.chatflowsai.com", login: true, emailEnv: "CHATFLOWS_EMAIL", passEnv: "CHATFLOWS_PASSWORD" },
   { key: "xingchi", name: "星驰API", base: "https://xingchiapi.com", login: false },
   { key: "keyruo2", name: "KeyRuo", base: "https://keyruo.com", login: true, emailEnv: "KEYRUO_EMAIL", passEnv: "KEYRUO_PASSWORD" },
+  // OpenMinds 和每日领取模块共用同一份登录状态（openminds_* storage key）
+  { key: "openminds", name: "OpenMinds", base: "https://openminds.one", login: false },
 ];
 
-const PALETTE = ["#BF5AF2", "#0A84FF", "#30D158", "#FF9F0A"];
+const PALETTE = ["#BF5AF2", "#0A84FF", "#30D158", "#FF9F0A", "#64D2FF"];
 const C = {
   text: { light: "#000000", dark: "#FFFFFF" },
   dim: { light: "#3C3C4399", dark: "#EBEBF599" },
@@ -281,7 +283,7 @@ async function loadSite(ctx, site, withTrend) {
   }
 }
 
-// MITM 抓取星驰登录状态（和签到模块共用同一套 storage key；KeyRuo 已改邮箱密码，不再抓取）
+// MITM 抓取星驰 / OpenMinds 登录状态（和各自签到/领取模块共用同一套 storage key）
 async function capture(ctx) {
   try {
     const host = (() => {
