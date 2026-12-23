@@ -29,7 +29,7 @@ compat_arguments_desc: 'HideTopFamily: HideTopFamily
 scriptings:
   - http_response:
       name: CM-homepage
-      match: '^https://client\.app\.coc\.10086\.cn/biz-orange/(?:DN/(?:homePage/getTopAreaList|multipleInterfaces/aggregationData|searchWord/getSearchWordInfo)|DA/baseServiceFunction/getAdverList)(?:\?.*)?$'
+      match: '^https://client\.app\.coc\.10086\.cn/biz-orange/(?:DN/(?:init/startInit|homePage/getTopAreaList|multipleInterfaces/aggregationData|searchWord/getSearchWordInfo)|DA/baseServiceFunction/getAdverList)(?:\?.*)?$'
       script_url: 'https://raw.githubusercontent.com/muktsoen/SurgeRules/main/ChinaMobile.js'
       max_size: -1
       timeout: 60
