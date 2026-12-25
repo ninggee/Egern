@@ -92,7 +92,7 @@ scriptings:
         _compat.$argument: 'HideTopFamily:{{{HideTopFamily}}};HideTopAge:{{{HideTopAge}}};HideTopPhone:{{{HideTopPhone}}};HideTopNearby:{{{HideTopNearby}}};HideTopAI:{{{HideTopAI}}};HideTopEnterprise:{{{HideTopEnterprise}}};BottomClean:{{{BottomClean}}};MineClean:{{{MineClean}}}'
   - http_request:
       name: CM-reject
-      match: '^https://client\.app\.coc\.10086\.cn/biz-orange/(?:DN/(?:dropsAdverService/getDropsAdverNew|homepagePopup/getSortInfo|toast/getToastRule)|DH/toast/august/getToast|DA/liveSuspension/getPageCode)(?:\?.*)?$'
+      match: '^https://client\.app\.coc\.10086\.cn/biz-orange/DN/mypage/getMyPageWaterFall(?:\?.*)?$'
       script_url: 'https://raw.githubusercontent.com/muktsoen/SurgeRules/main/ChinaMobile-request.js'
       timeout: 60
   # ===== 自定义规则（自动同步会保留此区域内容） =====
