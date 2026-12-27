@@ -8,6 +8,7 @@ for line in text.splitlines():
     line=line.strip()
     if line.startswith("#!") and "=" in line:
         k,v=line[2:].split("=",1); meta[k]=v
+    elif line.startswith("#"): continue  # skip comment lines in any section
     elif line=="[Rule]": section="rule"
     elif line=="[Rewrite]": section="rewrite"
     elif line.startswith("["): section=None
