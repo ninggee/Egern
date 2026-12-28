@@ -1,0 +1,39 @@
+# 中转站状态小组件（Egern 原生版）
+# 显示星驰 / OmniAi / KeyRuo / OpenMinds / King-AI 五站可用状态。
+# 后端是用户自己的 GCP VPS：每小时拉五站 TG 群消息，AI 判定
+# 可用/不稳定/拉闸，经 Cloudflare Tunnel 暴露只读 JSON，
+# 组件只拉取渲染，不需要填任何账号密码，也不需要 MITM。
+# 状态后的「→可用?」是低置信翻转候选，下一轮判定确认后才翻转。
+
+name: "中转站状态"
+description: "最后更新 2026-12-28｜星驰/OmniAi/KeyRuo/OpenMinds/King-AI 五站可用状态小组件（可用/不稳定/拉闸）。后端为自有 VPS 每小时 TG 群消息 AI 判定，组件对齐每小时 :42 刷新。无需填参数、无需 MITM；大号组件带每站一句话依据，锁屏组件显示可用/不稳/拉闸计数。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+env_schema:
+  API_URL:
+    name: 状态接口地址
+    description: 留空用默认 https://relay.ninggee.cc.cd/status.json
+    default_value: ''
+  POLICY:
+    name: 拉取策略
+    description: 指定用哪个策略组/节点拉状态接口（如 DIRECT、Proxy）；留空按 Egern 分流规则，失败自动重试直连
+    default_value: ''
+  WIDGET_TITLE:
+    name: 组件标题
+    description: 默认「中转站状态」
+    default_value: ''
+  REFRESH_MINUTES:
+    name: 刷新间隔（分钟）
+    description: 留空则对齐后端每小时 :42 刷新；填了按固定间隔（最小 5）
+    default_value: ''
+
+scriptings:
+  - generic:
+      name: 中转站状态
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/RelayStatus-widget-egern.js"
+      timeout: 30
+
+widgets:
+  - name: 中转站状态
+    script_name: 中转站状态
