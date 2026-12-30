@@ -1,0 +1,27 @@
+# B站 Cookie 抓取（Egern 原生版）
+# 静默抓取带 SESSDATA 的完整 Cookie 存手机本地，抓到新的弹通知提醒；
+# 手动运行「输出B站 Cookie」才输出，长按复制粘贴到 Rex 哔哩模块参数。
+# 用法：导入并开启后，打开B站 App 随便刷一下（或 Safari 打开 bilibili.com 登录刷新），
+# 收到「已抓取」通知后，在 Egern 里手动运行输出脚本。
+# 值只存手机本地。需要 MITM 开启且 CA 已信任。
+# 注意：mitm.hostnames 已写在模块里；若不生效，按惯例把 *.bilibili.com
+# 补进配置 mitm.hostnames.includes。
+
+name: "B站 Cookie 抓取"
+description: "最后更新 2026-12-30 16:05 CST｜静默抓取带 SESSDATA 的B站完整 Cookie 存本地，手动运行「输出B站 Cookie」复制粘贴到 Rex 模块参数。导入开启后打开B站 App 刷一下即可。需要 MITM 开启。"
+author: "Milo"
+homepage: "https://github.com/ninggee/Egern"
+
+scriptings:
+  - http_request:
+      name: "抓取B站 Cookie"
+      match: "^https://[^/]*bilibili\\.com/"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Bilibili-cookie-capture-egern.js"
+  - generic:
+      name: "输出B站 Cookie"
+      script_url: "https://raw.githubusercontent.com/ninggee/Egern/main/scripts/Bilibili-cookie-capture-egern.js"
+      timeout: 30
+
+mitm:
+  hostnames:
+    - "*.bilibili.com"
