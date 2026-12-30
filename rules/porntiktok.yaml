@@ -1,0 +1,24 @@
+# PornTiktok 多源聚合分流规则
+#
+# 来源：REX 模块研讨 PornTiktok 多源聚合 v1.1.0（2026-12-30）
+# 聚合站点：TikPorn、FYPTT、PornTok、ReddClips、ReelsMunkey、Shorts.xxx、xxTok、XXXFollow
+#
+# 用法：在 Egern 配置的 rules 里引用，policy 自己选策略组/节点：
+#
+#   - rule_set:
+#       match: https://raw.githubusercontent.com/ninggee/Egern/main/rules/porntiktok.yaml
+#       policy: <自己选的策略组/节点名>
+#       update_interval: 86400
+#       disabled: false
+
+no_resolve: true
+
+domain_keyword_set:
+  - tik.porn
+  - fyptt
+  - porntok
+  - reddclips
+  - reelsmunkey
+  - shortsxxx
+  - xxtok
+  - xxxfollow
